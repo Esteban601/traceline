@@ -1,6 +1,10 @@
 # TRACELINE · Fase A · Generador de Suplemento NIIF S1 / S2
 
-Especificación para revisión interna. **Versión 0.62** · 22 de noviembre de 2026.
+Especificación para revisión interna. **Versión 0.63** · 2 de diciembre de 2026.
+
+**Cambios respecto a 0.62** (decisión de Esteban del 2/12/2026): §10, el mockup de prospecto GIS (Grupo Industrial
+Saltillo) creado en staging, con el corte de red del primer intento y su reparación (`asegurarReporte` completa un
+clonado interrumpido), y el Excel de accesos v14.
 
 **Cambios respecto a 0.61** (decisión de Esteban del 22/11/2026): §10, los nueve PDF de Fondo de Fondos subidos a sus
 nueve solicitudes de demostración en el mockup de staging, con la lectura que propone el extracto.
@@ -2145,6 +2149,59 @@ Resultado:
 - en pantalla, la Cobertura del administrador del cliente del mockup muestra IBSO.
 
 Las nueve propuestas quedan en espera de decisión en el paso 3 de cada solicitud.
+
+### staging · mockup de prospecto GIS (Grupo Industrial Saltillo) · 2 de diciembre de 2026
+
+Sin despliegue: staging sigue en el release de v48 (`daedf09`). Esteban creó el mockup `gis` con los pasos G0–G4 de
+`~/Downloads/mockup-gis/comandos.md` (versión 3). El guion `~/Downloads/mockup-gis/mockup-gis.mjs` envuelve
+`crear-demo-prospecto.mjs --solo gis`: revisa antes (sin escribir), pide el ref, deja la salida del script en un log 600
+de `.credenciales-demo/` y verifica después. Se corrió con el script del worktree de `dev/ajustes-sep26` (`732f768`),
+antes del merge a `main`.
+
+**La entrada** (`1720fe0` y `82459a8`) es de nivel estándar: vitrina encendida y sin auditor.
+- Prefijo `GIS` y denominación formal «Grupo Industrial Saltillo, S.A.B. de C.V.».
+- Seis áreas, con el reparto sobre «Plantilla IAS NIIF S1/S2 (con rubros)»: Draxton 15, Cinsa 4, Capital Humano 4,
+  Finanzas 4, EHS y Sustentabilidad 7 y Legal y Gobierno Corporativo 3.
+- 8 cuentas: usuario1…6, jefe en Capital Humano y admin.
+- La clave de cotización (GISSA) y la sede (Saltillo) quedan anotadas en la entrada; el seed no escribe el Perfil.
+- El sector SASB (TR-AP y CG-HP) queda anotado y sin ligar, porque no está en el catálogo (solo FN-CB).
+
+**Primer intento (G2, log de las 15:36 UTC).** El alta del tenant, las 6 áreas, el logo y las 8 cuentas quedaron bien. El
+clonado del reporte 2025 se cortó en la solicitud 27 de 37 (Alcance 3 — Categoría 4) con `TypeError: fetch failed`. Fue
+un error de red, no de datos, pero el script de entonces no registraba su causa.
+- El reporte quedó con 26 de 37 solicitudes, todas en `pendiente`: Draxton 8 · Cinsa 1 · Capital Humano 4 ·
+  Finanzas 4 · EHS 6 · Legal 3.
+- Sin escena y sin la fila `reporte_creado_desde_plantilla` en la bitácora.
+- Volver a correr no lo completaba: con el reporte ya creado, `asegurarReporte` no clonaba nada.
+
+**Reparación (`732f768`).**
+- Un reporte sin la fila `reporte_creado_desde_plantilla` es uno cuyo clonado se interrumpió, porque esa fila se escribe
+  después del ciclo. En ese caso `asegurarReporte` lo completa:
+  - clona las solicitudes de la plantilla cuyo título falta;
+  - repone los recordatorios y el mapeo que falten en las que ya están;
+  - escribe la fila, con `completado`, `existentes` y `clonadas` en el detalle.
+- Un reporte con la fila no se toca, como antes: así una corrida sin `--solo` no les vuelve a clonar a los mockups vivos
+  lo que se haya borrado a mano.
+- Las fallas de red dejan su `cause` en el log, y la lista blanca de `resumir-credenciales.mjs` las muestra.
+- Probado en local reproduciendo el corte (26 de 37 con el mismo reparto): completó a 37, sin duplicados, y la segunda
+  pasada quedó en 0.
+
+**Segundo intento (G2, log de las 15:47 UTC) y verificación.**
+- G2 dijo `reporte 2025: completado (tenía 26; 11 clonadas de "Plantilla IAS NIIF S1/S2 (con rubros)")`, con 8 cuentas
+  que ya existían (contraseñas sin cambio) y 0 errores.
+- La escena quedó en 12 evidencias, 5 capturas, 1 visto bueno y 1 observación. Los estados: 25 solicitado · 9 validado ·
+  1 en_revision · 1 recibido · 1 observaciones.
+- G3 en verde: 37 de 37, reparto 15/4/4/4/7/3, escena completa en las seis áreas, una sola fila de bitácora, y las 8
+  cuentas en el JSON con contraseña.
+
+**Excel de accesos v14** (G4): `referencia/Accesos_Demos_TRACELINE_v14.xlsx`, copiado a `~/Downloads`, ambos con
+permisos 600. Tiene 22 hojas: las 21 de la v13 y la hoja «GIS» (8 cuentas), más la fila de GIS en «Ligas».
+- **Se generó desde la v13 de `referencia/`, no desde la de `~/Downloads`** como decía `comandos.md`. La v13 de
+  `~/Downloads` (23/11) tiene 20 vínculos rotos en la hoja «Ligas» (hallazgo de Esteban).
+- La comparación previa había encontrado esas 20 celdas con el mismo texto y distinto vínculo, pero no comprobó a dónde
+  apuntaban. **La v13 de `~/Downloads` no sirve de base.**
+
+Con GIS, el registro de §10 suma 24 tenants en staging: 22 de demostración y 2 reales. No se contó en staging.
 
 ### Para el despliegue del Excel con respuestas y el Formato electrónico (encargo 2026-10-13; aplicado en v41)
 
