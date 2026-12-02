@@ -1,6 +1,14 @@
 # TRACELINE · Fase A · Generador de Suplemento NIIF S1 / S2
 
-Especificación para revisión interna. **Versión 0.61** · 20 de noviembre de 2026.
+Especificación para revisión interna. **Versión 0.63** · 2 de diciembre de 2026.
+
+**Cambios respecto a 0.62** (decisión de Esteban del 2/12/2026): §10, el mockup de prospecto GIS (Grupo Industrial
+Saltillo) creado en staging, con el corte de red del primer intento y su reparación, y el Excel de accesos v14. Corregida
+antes del merge (PR #75): la reparación de `asegurarReporte` se pide con `--completar-reporte --solo <slug>`; la falta
+de la fila de bitácora no sirve de señal, porque los 19 mockups anteriores al 6/10/2026 tampoco la tienen.
+
+**Cambios respecto a 0.61** (decisión de Esteban del 22/11/2026): §10, los nueve PDF de Fondo de Fondos subidos a sus
+nueve solicitudes de demostración en el mockup de staging, con la lectura que propone el extracto.
 
 **Cambios respecto a 0.60** (decisión de Esteban del 19/11/2026): §10, las nueve solicitudes de demostración de Fondo de
 Fondos creadas y ligadas en su propio mockup de staging.
@@ -2123,6 +2131,88 @@ y #72), con tres scripts parametrizados por `--tenant fondo-de-fondos`:
 
 Quedan los mismos enlaces que en Empresa Demo, menos los tres FN-CB. Los dos primeros scripts viven fuera del repo, en
 `~/Downloads/solicitudes-demo-rh/`. `reiniciar-demo-rh.mjs` sigue siendo solo para Empresa Demo.
+
+### staging · los nueve PDF de Fondo de Fondos en sus solicitudes de demostración · 22 de noviembre de 2026
+
+Sin despliegue: staging sigue en el release de v48 (`daedf09`). Esteban subió los nueve PDF de Fondo de Fondos a sus
+nueve solicitudes de demostración del mockup `fondo-de-fondos` con `scripts/demo/subir-evidencias-demo-rh.mjs`. Usó los
+pasos S1–S3 de `~/Downloads/solicitudes-demo-rh/comandos.md`, desde `main` `ee9b73d` (PR #73 y #74).
+
+El script entra al portal con la cuenta del usuario de área de RH del mockup y usa la tarjeta de siempre (periodo 2025;
+en solicitudes de texto el botón es «Enviar»). La lectura corre en el `after()` de `subirEvidencia` y propone el
+extracto. El script no confirma, no corrige ni rechaza ninguna propuesta.
+
+Resultado:
+- 9 evidencias subidas como `usuario4@fondo-de-fondos.example` (área «Capital Humano»), una por solicitud;
+- 9 lecturas terminadas, las 9 con extracto propuesto;
+- 0 propuestas confirmadas;
+- la segunda pasada (S3) no subió nada;
+- en pantalla, la Cobertura del administrador del cliente del mockup muestra IBSO.
+
+Las nueve propuestas quedan en espera de decisión en el paso 3 de cada solicitud.
+
+### staging · mockup de prospecto GIS (Grupo Industrial Saltillo) · 2 de diciembre de 2026
+
+Sin despliegue: staging sigue en el release de v48 (`daedf09`). Esteban creó el mockup `gis` con los pasos G0–G4 de
+`~/Downloads/mockup-gis/comandos.md` (versión 3). El guion `~/Downloads/mockup-gis/mockup-gis.mjs` envuelve
+`crear-demo-prospecto.mjs --solo gis`: revisa antes (sin escribir), pide el ref, deja la salida del script en un log 600
+de `.credenciales-demo/` y verifica después. Se corrió con el script del worktree de `dev/ajustes-sep26` (`732f768`),
+antes del merge a `main`.
+
+**La entrada** (`1720fe0` y `82459a8`) es de nivel estándar: vitrina encendida y sin auditor.
+- Prefijo `GIS` y denominación formal «Grupo Industrial Saltillo, S.A.B. de C.V.».
+- Seis áreas, con el reparto sobre «Plantilla IAS NIIF S1/S2 (con rubros)»: Draxton 15, Cinsa 4, Capital Humano 4,
+  Finanzas 4, EHS y Sustentabilidad 7 y Legal y Gobierno Corporativo 3.
+- 8 cuentas: usuario1…6, jefe en Capital Humano y admin.
+- La clave de cotización (GISSA) y la sede (Saltillo) quedan anotadas en la entrada; el seed no escribe el Perfil.
+- El sector SASB (TR-AP y CG-HP) queda anotado y sin ligar, porque no está en el catálogo (solo FN-CB).
+
+**Primer intento (G2, log de las 15:36 UTC).** El alta del tenant, las 6 áreas, el logo y las 8 cuentas quedaron bien. El
+clonado del reporte 2025 se cortó en la solicitud 27 de 37 (Alcance 3 — Categoría 4) con `TypeError: fetch failed`. Fue
+un error de red, no de datos, pero el script de entonces no registraba su causa.
+- El reporte quedó con 26 de 37 solicitudes, todas en `pendiente`: Draxton 8 · Cinsa 1 · Capital Humano 4 ·
+  Finanzas 4 · EHS 6 · Legal 3.
+- Sin escena y sin la fila `reporte_creado_desde_plantilla` en la bitácora.
+- Volver a correr no lo completaba: con el reporte ya creado, `asegurarReporte` no clonaba nada.
+
+**Reparación.** La primera versión (`732f768`, con la que se corrió en staging) completaba **todo** reporte sin la fila
+`reporte_creado_desde_plantilla`, porque esa fila se escribe después del ciclo de clonado.
+- **Esa señal no sirve.** Los 19 mockups creados antes del 6/10/2026 tampoco tienen la fila, aunque su clonado terminó
+  (ver «Hueco conocido de la bitácora de los mockups» más abajo; el hueco no se rellena). Lo señaló la revisión
+  automática del PR #75.
+- Con `732f768`, correr el script sin `--solo`, o con `--solo` sobre uno de esos 19, les habría vuelto a clonar las
+  solicitudes borradas o renombradas a mano y les habría escrito la fila. **No pasó:** en staging solo se corrió
+  `--solo gis`.
+- **Corregido antes del merge:** la reparación solo corre con `--completar-reporte --solo <slug>`.
+  - Antes de escribir nada, comprueba que el mockup y su reporte existan y que el reporte no tenga la fila. Si ya la
+    tiene, se detiene sin escribir.
+  - Con la reparación, clona las solicitudes de la plantilla cuyo título falta, repone los recordatorios y el mapeo que
+    falten en las que ya están y escribe la fila, con `completado`, `existentes` y `clonadas` en el detalle.
+  - Sin la bandera, un reporte existente no se toca, con fila o sin ella, como antes de `732f768`.
+- Las fallas de red dejan su `cause` en el log, y la lista blanca de `resumir-credenciales.mjs` las muestra.
+- **Probado en local:**
+  - un mockup como los 19 viejos (PINFRA local sin la fila y con una solicitud borrada a mano) quedó intacto sin la
+    bandera, en dos corridas (36 solicitudes, sin fila);
+  - la bandera sin `--solo` se rechaza;
+  - el corte de GIS reproducido (26 de 37): sin la bandera no se completa; con la bandera queda en 37, sin duplicados;
+    la bandera otra vez se detiene sin escribir, y la segunda pasada queda en 0.
+
+**Segundo intento (G2, log de las 15:47 UTC, con `732f768`) y verificación.**
+- G2 dijo `reporte 2025: completado (tenía 26; 11 clonadas de "Plantilla IAS NIIF S1/S2 (con rubros)")`, con 8 cuentas
+  que ya existían (contraseñas sin cambio) y 0 errores.
+- La escena quedó en 12 evidencias, 5 capturas, 1 visto bueno y 1 observación. Los estados: 25 solicitado · 9 validado ·
+  1 en_revision · 1 recibido · 1 observaciones.
+- G3 en verde: 37 de 37, reparto 15/4/4/4/7/3, escena completa en las seis áreas, una sola fila de bitácora, y las 8
+  cuentas en el JSON con contraseña.
+
+**Excel de accesos v14** (G4): `referencia/Accesos_Demos_TRACELINE_v14.xlsx`, copiado a `~/Downloads`, ambos con
+permisos 600. Tiene 22 hojas: las 21 de la v13 y la hoja «GIS» (8 cuentas), más la fila de GIS en «Ligas».
+- **Se generó desde la v13 de `referencia/`, no desde la de `~/Downloads`** como decía `comandos.md`. La v13 de
+  `~/Downloads` (23/11) tiene 20 vínculos rotos en la hoja «Ligas» (hallazgo de Esteban).
+- La comparación previa había encontrado esas 20 celdas con el mismo texto y distinto vínculo, pero no comprobó a dónde
+  apuntaban. **La v13 de `~/Downloads` no sirve de base.**
+
+Con GIS, el registro de §10 suma 24 tenants en staging: 22 de demostración y 2 reales. No se contó en staging.
 
 ### Para el despliegue del Excel con respuestas y el Formato electrónico (encargo 2026-10-13; aplicado en v41)
 

@@ -34,6 +34,8 @@
 //   node scripts/crear-demo-prospecto.mjs --solo gav       # uno
 //   node scripts/crear-demo-prospecto.mjs --rehacer        # borra y reconstruye
 //   node scripts/crear-demo-prospecto.mjs --limpiar        # solo borra
+//   node scripts/crear-demo-prospecto.mjs --solo gis --completar-reporte
+//                                                          # completa un clonado interrumpido (asegurarReporte)
 //   DEMO_TARGET_OK=1 node scripts/... --rehacer            # requerido si NO es local
 //
 // IDEMPOTENCIA: por default NO destruye nada. Completa lo que falte y deja en
@@ -831,6 +833,55 @@ const PROSPECTOS = [
       { re: /Alcance 3 — total/i, valor: 20000 },
     ],
   },
+  {
+    slug: "gis",
+    nombre: "Grupo Industrial Saltillo",
+    denominacion_formal: "Grupo Industrial Saltillo, S.A.B. de C.V.",
+    prefijo: "GIS",
+    logo: "gis.png",
+    // Emisora de la BMV, clave de cotización GISSA, con sede en Saltillo:
+    // autopartes de fundición (Draxton) y artículos para el hogar (Cinsa). El
+    // seed no escribe el Perfil: la clave y la sede quedan anotadas aquí.
+    // Sector SASB: TR-AP (Autopartes) y CG-HP (Artículos para el hogar), que no
+    // están en el catálogo (al 2/12/2026 solo FN-CB). Anotado y sin ligar SASB.
+    // Nivel estándar: vitrina encendida (la clave no se pone) y sin auditor.
+    areas: [
+      "Draxton",
+      "Cinsa",
+      "Capital Humano",
+      "Finanzas",
+      "EHS y Sustentabilidad",
+      "Legal y Gobierno Corporativo",
+    ],
+    mapa: {
+      // Draxton es el negocio de autopartes y lleva la operación de las plantas.
+      Operaciones: "Draxton",
+      RH: "Capital Humano",
+      Finanzas: "Finanzas",
+      "Gobierno Corporativo": "Legal y Gobierno Corporativo",
+      // Lo prospectivo del clima lo arma el área de sustentabilidad.
+      Dirección: "EHS y Sustentabilidad",
+    },
+    mueve: [
+      // Lo que pasa con el producto después de venderse es de Cinsa (vajillas,
+      // baterías de cocina, boilers): uso, fin de vida y distribución al cliente,
+      // y el ingreso de su portafolio sostenible.
+      { re: /Categoría 9-Transporte/i, area: "Cinsa" },
+      { re: /Categoría 11-Uso de los productos vendidos/i, area: "Cinsa" },
+      { re: /Categoría 12-Tratamiento de los productos vendidos/i, area: "Cinsa" },
+      { re: /productos\/servicios sostenibles/i, area: "Cinsa" },
+      // La gestión ambiental de las plantas: agua, combustibles y residuos.
+      // `residuos` también atrapa la Categoría 5 del Alcance 3, a propósito
+      // (como en PINFRA).
+      { re: /consumo de agua/i, area: "EHS y Sustentabilidad" },
+      { re: /Consumo de combustibles fósiles/i, area: "EHS y Sustentabilidad" },
+      { re: /residuos/i, area: "EHS y Sustentabilidad" },
+      { re: /Riesgos físicos climáticos/i, area: "EHS y Sustentabilidad" },
+      // La política de derechos humanos y su debida diligencia, con el expediente
+      // del Consejo.
+      { re: /Política de derechos humanos/i, area: "Legal y Gobierno Corporativo" },
+    ],
+  },
 ];
 
 const REPORTE ={ nombre: "Informe Anual Sustentable 2025", ejercicio: 2025 };
@@ -1114,6 +1165,12 @@ const SOLO = (() => {
   const i = args.indexOf("--solo");
   return i >= 0 ? args[i + 1] : null;
 })();
+// Reparación de un clonado interrumpido: se pide a mano, para UN mockup. Ver asegurarReporte.
+const COMPLETAR_REPORTE = args.includes("--completar-reporte");
+if (COMPLETAR_REPORTE && (!SOLO || REHACER || SOLO_LIMPIAR)) {
+  console.error("\n❌ --completar-reporte va con --solo <slug> y sin --rehacer ni --limpiar. No se escribió nada.\n");
+  process.exit(2);
+}
 
 const log = (...a) => console.log(...a);
 const paso = (t) => console.log(`\n▸ ${t}`);
@@ -1211,9 +1268,35 @@ function nombreSeguro(nombre) {
 // Conexión: sesión de STAFF (RLS activo) + service_role para lo que en la propia
 // aplicación también corre con service_role (alta de cuentas en auth).
 // -----------------------------------------------------------------------------
+/**
+ * `fetch` de los clientes de Supabase. Una falla de red llega a supabase-js como
+ * «TypeError: fetch failed» y la causa (ECONNRESET, UND_ERR_SOCKET, ETIMEDOUT…)
+ * se pierde en el mensaje. Aquí se escribe en el log, con el método y la ruta, y
+ * el error se vuelve a lanzar tal cual. Ni la query (lleva filtros) ni los
+ * encabezados (llevan llaves) salen al log.
+ */
+async function fetchConCausa(input, init) {
+  try {
+    return await fetch(input, init);
+  } catch (e) {
+    let ruta = "?";
+    try {
+      ruta = new URL(typeof input === "string" ? input : input.url).pathname;
+    } catch {
+      /* sin ruta */
+    }
+    const metodo = init?.method ?? (typeof input === "object" ? input.method : null) ?? "GET";
+    const c = e?.cause;
+    const causa = c ? [c.code, c.message].filter(Boolean).join(" · ") : "sin causa";
+    log(`  ⚠️  red: ${metodo} ${ruta} · ${e?.message ?? e} · causa: ${causa}`);
+    throw e;
+  }
+}
+
 async function sesion(email, password) {
   const jar = new Map();
   const db = createServerClient(SUPABASE_URL, ANON, {
+    global: { fetch: fetchConCausa },
     cookies: {
       getAll: () => [...jar.entries()].map(([name, value]) => ({ name, value })),
       setAll: (a) => a.forEach(({ name, value }) => jar.set(name, value)),
@@ -1257,6 +1340,7 @@ async function conectar() {
   }
   const admin = createClient(SUPABASE_URL, SERVICE, {
     auth: { persistSession: false, autoRefreshToken: false },
+    global: { fetch: fetchConCausa },
   });
   return { db: staff.db, staffId: staff.id, admin };
 }
@@ -1669,20 +1753,115 @@ async function areaDelJefeDe({ db }, p) {
   return areaDe(p, item);
 }
 
+/** Recordatorios por omisión y mapeo a datapoints de una solicitud clonada. Solo agrega lo que falte. */
+async function completarAccesorios(db, solicitudId, it) {
+  const { data: rec, error: rLeer } = await db
+    .from("solicitudes_recordatorios")
+    .select("dias_antes")
+    .eq("solicitud_id", solicitudId);
+  if (rLeer) throw new Error(`recordatorios "${it.titulo.slice(0, 40)}": ${rLeer.message}`);
+  const yaRec = new Set((rec ?? []).map((r) => r.dias_antes));
+  const faltanRec = PRESETS_RECORDATORIO.filter((d) => !yaRec.has(d));
+  if (faltanRec.length) {
+    const { error } = await db
+      .from("solicitudes_recordatorios")
+      .insert(faltanRec.map((dias_antes) => ({ solicitud_id: solicitudId, dias_antes, activo: true })));
+    if (error) throw new Error(`recordatorios "${it.titulo.slice(0, 40)}": ${error.message}`);
+  }
+  const dps = (it.datapoint_ids ?? []).filter(Boolean);
+  if (!dps.length) return;
+  const { data: map, error: mLeer } = await db
+    .from("mapeo_solicitud_datapoint")
+    .select("datapoint_id")
+    .eq("solicitud_id", solicitudId);
+  if (mLeer) throw new Error(`mapeo "${it.titulo.slice(0, 40)}": ${mLeer.message}`);
+  const yaMap = new Set((map ?? []).map((m) => m.datapoint_id));
+  const faltanMap = dps.filter((d) => !yaMap.has(d));
+  if (faltanMap.length) {
+    const { error } = await db
+      .from("mapeo_solicitud_datapoint")
+      .insert(faltanMap.map((datapoint_id) => ({ solicitud_id: solicitudId, datapoint_id })));
+    if (error) throw new Error(`mapeo "${it.titulo.slice(0, 40)}": ${error.message}`);
+  }
+}
+
+/** ¿El reporte ya tiene su fila `reporte_creado_desde_plantilla` en la bitácora? */
+async function tieneFilaDeClonado(db, reporteId, slug) {
+  const { data, error } = await db
+    .from("bitacora")
+    .select("id")
+    .eq("accion", "reporte_creado_desde_plantilla")
+    .eq("entidad_id", reporteId)
+    .limit(1);
+  if (error) throw new Error(`bitácora del reporte ${slug}: ${error.message}`);
+  return (data ?? []).length > 0;
+}
+
+/**
+ * Con --completar-reporte, ANTES de escribir nada: el mockup y su reporte existen y
+ * el reporte no tiene la fila de clonado. Si algo de eso falla, se detiene.
+ */
+async function revisarCompletarReporte({ db }, p) {
+  const alto = (m) => {
+    console.error(`\n❌ --completar-reporte (${p.slug}): ${m} No se escribió nada.\n`);
+    process.exit(2);
+  };
+  const { data: t } = await db.from("tenants").select("id, es_demo").eq("slug", p.slug).maybeSingle();
+  if (!t) alto("el mockup no existe; sin reporte no hay nada que completar.");
+  if (!t.es_demo) alto("el tenant no es de demostración.");
+  const { data: r } = await db
+    .from("reportes")
+    .select("id")
+    .eq("tenant_id", t.id)
+    .eq("ejercicio", REPORTE.ejercicio)
+    .maybeSingle();
+  if (!r) alto(`no tiene reporte ${REPORTE.ejercicio}.`);
+  if (await tieneFilaDeClonado(db, r.id, p.slug)) {
+    alto("el reporte ya tiene su fila reporte_creado_desde_plantilla: su clonado terminó.");
+  }
+}
+
+/**
+ * Reporte desde la plantilla.
+ *
+ * Si el reporte ya existe, NO se toca (como siempre). La única excepción es
+ * `--completar-reporte --solo <slug>`, que se pide a mano para reparar un clonado
+ * interrumpido (caso GIS en staging, 2/12/2026: un `fetch failed` en la solicitud
+ * 27 de 37). Entonces se clonan las solicitudes de la plantilla cuyo título no
+ * está, se reponen los recordatorios y el mapeo que falten en las que sí están
+ * (la última pudo quedar insertada sin ellos) y se escribe la fila de bitácora.
+ *
+ * Por qué con bandera y no por la falta de la fila de bitácora: los 19 mockups
+ * creados antes del 6/10/2026 NO tienen `reporte_creado_desde_plantilla` aunque su
+ * clonado terminó (especificación §10, «Hueco conocido de la bitácora de los
+ * mockups»), y sus solicitudes pudieron editarse o borrarse a mano. La falta de la
+ * fila no distingue un clonado cortado de un mockup viejo; quien corre el script sí.
+ */
 async function asegurarReporte(ctx, p, tenantId) {
   const { db } = ctx;
-  const { data: ya } = await db
+  const { data: ya, error: yaErr } = await db
     .from("reportes")
     .select("id")
     .eq("tenant_id", tenantId)
     .eq("ejercicio", REPORTE.ejercicio)
     .maybeSingle();
+  if (yaErr) throw new Error(`reporte ${p.slug}: ${yaErr.message}`);
+
+  let existentes = [];
   if (ya) {
-    const { count } = await db
-      .from("solicitudes")
-      .select("id", { count: "exact", head: true })
-      .eq("reporte_id", ya.id);
-    return { reporteId: ya.id, clonadas: 0, existentes: count ?? 0, plantilla: null };
+    const { data: sols, error: sErr } = await db.from("solicitudes").select("id, titulo").eq("reporte_id", ya.id);
+    if (sErr) throw new Error(`solicitudes del reporte ${p.slug}: ${sErr.message}`);
+    if (!COMPLETAR_REPORTE) {
+      return { reporteId: ya.id, clonadas: 0, existentes: (sols ?? []).length, plantilla: null, completado: false };
+    }
+    // Ya revisado antes de escribir nada (revisarCompletarReporte); se repite por si
+    // otra corrida lo completó entre tanto.
+    if (await tieneFilaDeClonado(db, ya.id, p.slug)) {
+      throw new Error(`--completar-reporte (${p.slug}): el reporte ya tiene su fila reporte_creado_desde_plantilla.`);
+    }
+    existentes = sols ?? [];
+  } else if (COMPLETAR_REPORTE) {
+    throw new Error(`--completar-reporte (${p.slug}): no hay reporte ${REPORTE.ejercicio} que completar.`);
   }
 
   const plantilla = await elegirPlantilla(ctx);
@@ -1695,20 +1874,24 @@ async function asegurarReporte(ctx, p, tenantId) {
     .order("orden", { ascending: true });
   if (itErr) throw new Error(`plantilla: ${itErr.message}`);
 
-  const { data: reporte, error: rErr } = await db
-    .from("reportes")
-    .insert({
-      tenant_id: tenantId,
-      nombre: REPORTE.nombre,
-      ejercicio: REPORTE.ejercicio,
-      // Primer año de aplicación, como los demás reportes de demostración
-      // (migración 20261005130100). Sin año, el generador responde 422.
-      anio_adopcion: REPORTE.ejercicio,
-      estado: "activo",
-    })
-    .select("id")
-    .single();
-  if (rErr) throw new Error(`reporte ${p.slug}: ${rErr.message}`);
+  let reporteId = ya?.id;
+  if (!reporteId) {
+    const { data: reporte, error: rErr } = await db
+      .from("reportes")
+      .insert({
+        tenant_id: tenantId,
+        nombre: REPORTE.nombre,
+        ejercicio: REPORTE.ejercicio,
+        // Primer año de aplicación, como los demás reportes de demostración
+        // (migración 20261005130100). Sin año, el generador responde 422.
+        anio_adopcion: REPORTE.ejercicio,
+        estado: "activo",
+      })
+      .select("id")
+      .single();
+    if (rErr) throw new Error(`reporte ${p.slug}: ${rErr.message}`);
+    reporteId = reporte.id;
+  }
 
   // Responsable por área: el usuario del área. Sin responsable la solicitud no se
   // puede enviar y el mockup mostraría "sin asignar" en toda la matriz.
@@ -1719,14 +1902,20 @@ async function asegurarReporte(ctx, p, tenantId) {
     .eq("rol", "cliente");
   const responsablePorArea = new Map((usuarios ?? []).map((u) => [u.area, u.id]));
 
+  const porTitulo = new Map(existentes.map((s) => [s.titulo, s.id]));
   let clonadas = 0;
   for (const it of items ?? []) {
+    const yaEsta = porTitulo.get(it.titulo);
+    if (yaEsta) {
+      await completarAccesorios(db, yaEsta, it);
+      continue;
+    }
     const area = areaDe(p, it);
     const enEscena = ESCENA.find((e) => e.re.test(it.titulo));
     const { data: nueva, error: sErr } = await db
       .from("solicitudes")
       .insert({
-        reporte_id: reporte.id,
+        reporte_id: reporteId,
         titulo: it.titulo,
         descripcion: it.descripcion,
         area_asignada: area,
@@ -1741,39 +1930,29 @@ async function asegurarReporte(ctx, p, tenantId) {
       .single();
     if (sErr) throw new Error(`solicitud "${it.titulo.slice(0, 40)}": ${sErr.message}`);
     clonadas += 1;
-
-    await db.from("solicitudes_recordatorios").insert(
-      PRESETS_RECORDATORIO.map((dias_antes) => ({
-        solicitud_id: nueva.id,
-        dias_antes,
-        activo: true,
-      }))
-    );
-    const dps = (it.datapoint_ids ?? []).filter(Boolean);
-    if (dps.length) {
-      await db
-        .from("mapeo_solicitud_datapoint")
-        .insert(dps.map((datapoint_id) => ({ solicitud_id: nueva.id, datapoint_id })));
-    }
+    await completarAccesorios(db, nueva.id, it);
   }
 
+  const completado = Boolean(ya);
   await registrarEvento(db, {
     tenantId,
     usuarioId: ctx.staffId,
     accion: "reporte_creado_desde_plantilla",
     entidad: "reportes",
-    entidadId: reporte.id,
+    entidadId: reporteId,
     detalle: {
       nombre: REPORTE.nombre,
       ejercicio: REPORTE.ejercicio,
       plantilla: plantilla.nombre,
       plantilla_id: plantilla.id,
-      solicitudes: clonadas,
+      solicitudes: existentes.length + clonadas,
       fallidas: 0,
+      // Completado tras un clonado interrumpido: cuántas había y cuántas se agregaron.
+      ...(completado ? { completado: true, existentes: existentes.length, clonadas } : {}),
     },
   });
 
-  return { reporteId: reporte.id, clonadas, existentes: 0, plantilla: plantilla.nombre };
+  return { reporteId, clonadas, existentes: existentes.length, plantilla: plantilla.nombre, completado };
 }
 
 // -----------------------------------------------------------------------------
@@ -1884,7 +2063,7 @@ async function montarEscena(ctx, p, { tenantId, reporteId, areaDelJefe }) {
   for (const e of ESCENA) {
     const sol = (sols ?? []).find((s) => e.re.test(s.titulo));
     if (!sol) {
-      log(`  ⚠️  ${p.slug}: la plantilla no trae ninguna solicitud para ${e.re}`);
+      log(`  ⚠️  escena: falta en el reporte de ${p.slug} la solicitud ${e.re}`);
       continue;
     }
     pendientes.push({ ...e, valor: valorEscena(p, e), sol });
@@ -2058,6 +2237,8 @@ async function main() {
     process.exit(2);
   }
 
+  if (COMPLETAR_REPORTE) for (const p of objetivo) await revisarCompletarReporte(ctx, p);
+
   if (SOLO_LIMPIAR || REHACER) {
     paso(SOLO_LIMPIAR ? "Limpieza" : "Limpieza previa (--rehacer)");
     for (const p of objetivo) await limpiar(ctx, p);
@@ -2091,9 +2272,11 @@ async function main() {
 
     const rep = await asegurarReporte(ctx, p, tenantId);
     log(
-      rep.clonadas
-        ? `  reporte ${REPORTE.ejercicio}: ${rep.clonadas} solicitudes clonadas de "${rep.plantilla}"`
-        : `  reporte ${REPORTE.ejercicio}: ya existía (${rep.existentes} solicitudes)`
+      rep.completado
+        ? `  reporte ${REPORTE.ejercicio}: completado (tenía ${rep.existentes} solicitudes; ${rep.clonadas} clonadas de "${rep.plantilla}")`
+        : rep.clonadas
+          ? `  reporte ${REPORTE.ejercicio}: ${rep.clonadas} solicitudes clonadas de "${rep.plantilla}"`
+          : `  reporte ${REPORTE.ejercicio}: ya existía (${rep.existentes} solicitudes)`
     );
 
     const hechos = await montarEscena(ctx, p, {

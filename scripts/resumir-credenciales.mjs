@@ -85,6 +85,20 @@ const REGLAS = [
   ],
   [/^\s+reporte (\d{4}): ya existía \((\d+) solicitudes\)$/, (m) => `  reporte ${m[1]}: ya existía (${m[2]})`],
   [
+    // Reporte cuyo clonado se había interrumpido y esta corrida completó.
+    /^\s+reporte (\d{4}): completado \(tenía (\d+) solicitudes; (\d+) clonadas de "(.+)"\)$/,
+    (m) => `  reporte ${m[1]}: completado (tenía ${m[2]}; ${m[3]} clonadas de "${m[4]}")`,
+  ],
+  [
+    // Falla de red con su causa (fetchConCausa). Solo método, ruta y la causa en caracteres seguros.
+    /^\s+⚠️\s+red: ([A-Z]+) (\/[A-Za-z0-9_/.-]*) · ([A-Za-z: ]{1,60}) · causa: ([A-Za-z0-9_ .:·()/-]{1,200})$/,
+    (m) => `  ⚠️ red: ${m[1]} ${m[2]} · ${m[3]} · causa: ${m[4]}`,
+  ],
+  [
+    /^\s+⚠️\s+escena: falta en el reporte de ([a-z0-9-]+) la solicitud \/(.{1,80})\/i?$/,
+    (m) => `  ⚠️ escena: falta en ${m[1]} /${m[2]}/`,
+  ],
+  [
     /^\s+escena: (\d+) evidencia\(s\), (\d+) captura\(s\), (\d+) visto\(s\) bueno\(s\), (\d+) observación\(es\)$/,
     (m) => `  escena: ${m[1]} evidencias, ${m[2]} capturas, ${m[3]} vistos buenos, ${m[4]} observaciones`,
   ],
