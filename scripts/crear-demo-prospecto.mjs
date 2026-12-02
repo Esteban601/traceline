@@ -831,6 +831,54 @@ const PROSPECTOS = [
       { re: /Alcance 3 — total/i, valor: 20000 },
     ],
   },
+  {
+    slug: "gis",
+    nombre: "Grupo Industrial Saltillo",
+    denominacion_formal: "Grupo Industrial Saltillo, S.A.B. de C.V.",
+    prefijo: "GIS",
+    logo: "gis.png",
+    // Emisora de la BMV, clave de cotización GISSA, con sede en Saltillo:
+    // autopartes de fundición (Draxton) y artículos para el hogar (Cinsa). El
+    // seed no escribe el Perfil: la clave y la sede quedan anotadas aquí.
+    // Sector SASB: TR-AP (Autopartes) y CG-HP (Artículos para el hogar), que no
+    // están en el catálogo (al 2/12/2026 solo FN-CB). Anotado y sin ligar SASB.
+    // Nivel estándar: vitrina encendida (la clave no se pone) y sin auditor.
+    areas: [
+      "Draxton (Operaciones)",
+      "Cinsa",
+      "Capital Humano",
+      "Finanzas",
+      "EHS y Sustentabilidad",
+      "Legal y Gobierno Corporativo",
+    ],
+    mapa: {
+      Operaciones: "Draxton (Operaciones)",
+      RH: "Capital Humano",
+      Finanzas: "Finanzas",
+      "Gobierno Corporativo": "Legal y Gobierno Corporativo",
+      // Lo prospectivo del clima lo arma el área de sustentabilidad.
+      Dirección: "EHS y Sustentabilidad",
+    },
+    mueve: [
+      // Lo que pasa con el producto después de venderse es de Cinsa (vajillas,
+      // baterías de cocina, boilers): uso, fin de vida y distribución al cliente,
+      // y el ingreso de su portafolio sostenible.
+      { re: /Categoría 9-Transporte/i, area: "Cinsa" },
+      { re: /Categoría 11-Uso de los productos vendidos/i, area: "Cinsa" },
+      { re: /Categoría 12-Tratamiento de los productos vendidos/i, area: "Cinsa" },
+      { re: /productos\/servicios sostenibles/i, area: "Cinsa" },
+      // La gestión ambiental de las plantas: agua, combustibles y residuos.
+      // `residuos` también atrapa la Categoría 5 del Alcance 3, a propósito
+      // (como en PINFRA).
+      { re: /consumo de agua/i, area: "EHS y Sustentabilidad" },
+      { re: /Consumo de combustibles fósiles/i, area: "EHS y Sustentabilidad" },
+      { re: /residuos/i, area: "EHS y Sustentabilidad" },
+      { re: /Riesgos físicos climáticos/i, area: "EHS y Sustentabilidad" },
+      // La política de derechos humanos y su debida diligencia, con el expediente
+      // del Consejo.
+      { re: /Política de derechos humanos/i, area: "Legal y Gobierno Corporativo" },
+    ],
+  },
 ];
 
 const REPORTE ={ nombre: "Informe Anual Sustentable 2025", ejercicio: 2025 };
