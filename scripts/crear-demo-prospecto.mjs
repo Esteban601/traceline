@@ -844,7 +844,7 @@ const PROSPECTOS = [
     // están en el catálogo (al 2/12/2026 solo FN-CB). Anotado y sin ligar SASB.
     // Nivel estándar: vitrina encendida (la clave no se pone) y sin auditor.
     areas: [
-      "Draxton (Operaciones)",
+      "Draxton",
       "Cinsa",
       "Capital Humano",
       "Finanzas",
@@ -852,7 +852,8 @@ const PROSPECTOS = [
       "Legal y Gobierno Corporativo",
     ],
     mapa: {
-      Operaciones: "Draxton (Operaciones)",
+      // Draxton es el negocio de autopartes y lleva la operación de las plantas.
+      Operaciones: "Draxton",
       RH: "Capital Humano",
       Finanzas: "Finanzas",
       "Gobierno Corporativo": "Legal y Gobierno Corporativo",
