@@ -34,6 +34,8 @@
 //   node scripts/crear-demo-prospecto.mjs --solo gav       # uno
 //   node scripts/crear-demo-prospecto.mjs --rehacer        # borra y reconstruye
 //   node scripts/crear-demo-prospecto.mjs --limpiar        # solo borra
+//   node scripts/crear-demo-prospecto.mjs --solo gis --completar-reporte
+//                                                          # completa un clonado interrumpido (asegurarReporte)
 //   DEMO_TARGET_OK=1 node scripts/... --rehacer            # requerido si NO es local
 //
 // IDEMPOTENCIA: por default NO destruye nada. Completa lo que falte y deja en
@@ -1163,6 +1165,12 @@ const SOLO = (() => {
   const i = args.indexOf("--solo");
   return i >= 0 ? args[i + 1] : null;
 })();
+// Reparación de un clonado interrumpido: se pide a mano, para UN mockup. Ver asegurarReporte.
+const COMPLETAR_REPORTE = args.includes("--completar-reporte");
+if (COMPLETAR_REPORTE && (!SOLO || REHACER || SOLO_LIMPIAR)) {
+  console.error("\n❌ --completar-reporte va con --solo <slug> y sin --rehacer ni --limpiar. No se escribió nada.\n");
+  process.exit(2);
+}
 
 const log = (...a) => console.log(...a);
 const paso = (t) => console.log(`\n▸ ${t}`);
@@ -1777,19 +1785,57 @@ async function completarAccesorios(db, solicitudId, it) {
   }
 }
 
+/** ¿El reporte ya tiene su fila `reporte_creado_desde_plantilla` en la bitácora? */
+async function tieneFilaDeClonado(db, reporteId, slug) {
+  const { data, error } = await db
+    .from("bitacora")
+    .select("id")
+    .eq("accion", "reporte_creado_desde_plantilla")
+    .eq("entidad_id", reporteId)
+    .limit(1);
+  if (error) throw new Error(`bitácora del reporte ${slug}: ${error.message}`);
+  return (data ?? []).length > 0;
+}
+
 /**
- * Reporte desde la plantilla. Si el reporte ya existe y su clonado se interrumpió,
- * lo completa.
+ * Con --completar-reporte, ANTES de escribir nada: el mockup y su reporte existen y
+ * el reporte no tiene la fila de clonado. Si algo de eso falla, se detiene.
+ */
+async function revisarCompletarReporte({ db }, p) {
+  const alto = (m) => {
+    console.error(`\n❌ --completar-reporte (${p.slug}): ${m} No se escribió nada.\n`);
+    process.exit(2);
+  };
+  const { data: t } = await db.from("tenants").select("id, es_demo").eq("slug", p.slug).maybeSingle();
+  if (!t) alto("el mockup no existe; sin reporte no hay nada que completar.");
+  if (!t.es_demo) alto("el tenant no es de demostración.");
+  const { data: r } = await db
+    .from("reportes")
+    .select("id")
+    .eq("tenant_id", t.id)
+    .eq("ejercicio", REPORTE.ejercicio)
+    .maybeSingle();
+  if (!r) alto(`no tiene reporte ${REPORTE.ejercicio}.`);
+  if (await tieneFilaDeClonado(db, r.id, p.slug)) {
+    alto("el reporte ya tiene su fila reporte_creado_desde_plantilla: su clonado terminó.");
+  }
+}
+
+/**
+ * Reporte desde la plantilla.
  *
- * La fila `reporte_creado_desde_plantilla` de la bitácora se escribe DESPUÉS del
- * ciclo de clonado, y el ciclo lanza ante cualquier falla. Un reporte sin esa fila
- * es, por tanto, uno cuyo clonado se cortó (caso GIS en staging, 2/12/2026: un
- * `fetch failed` en la solicitud 27 de 37). Solo en ese caso se completa: se
- * clonan las solicitudes de la plantilla cuyo título no está, se reponen los
- * recordatorios y el mapeo que falten en las que sí están (la última pudo quedar
- * insertada sin ellos) y se escribe la fila. Un reporte con la fila no se toca:
- * sus solicitudes pudieron editarse o borrarse a mano en el mockup, y volver a
- * clonarlas no es decisión del script.
+ * Si el reporte ya existe, NO se toca (como siempre). La única excepción es
+ * `--completar-reporte --solo <slug>`, que se pide a mano para reparar un clonado
+ * interrumpido (caso GIS en staging, 2/12/2026: un `fetch failed` en la solicitud
+ * 27 de 37). Entonces se clonan las solicitudes de la plantilla cuyo título no
+ * está, se reponen los recordatorios y el mapeo que falten en las que sí están
+ * (la última pudo quedar insertada sin ellos) y se escribe la fila de bitácora.
+ *
+ * Por qué con bandera y no por la falta de la fila de bitácora: los 19 mockups
+ * creados antes del 6/10/2026 NO tienen `reporte_creado_desde_plantilla` aunque su
+ * clonado terminó (especificación §10, «Hueco conocido de la bitácora de los
+ * mockups»), y sus solicitudes pudieron editarse o borrarse a mano. La falta de la
+ * fila no distingue un clonado cortado de un mockup viejo; quien corre el script sí.
  */
 async function asegurarReporte(ctx, p, tenantId) {
   const { db } = ctx;
@@ -1803,19 +1849,19 @@ async function asegurarReporte(ctx, p, tenantId) {
 
   let existentes = [];
   if (ya) {
-    const { data: ev, error: evErr } = await db
-      .from("bitacora")
-      .select("id")
-      .eq("accion", "reporte_creado_desde_plantilla")
-      .eq("entidad_id", ya.id)
-      .limit(1);
-    if (evErr) throw new Error(`bitácora del reporte ${p.slug}: ${evErr.message}`);
     const { data: sols, error: sErr } = await db.from("solicitudes").select("id, titulo").eq("reporte_id", ya.id);
     if (sErr) throw new Error(`solicitudes del reporte ${p.slug}: ${sErr.message}`);
-    if (ev?.length) {
+    if (!COMPLETAR_REPORTE) {
       return { reporteId: ya.id, clonadas: 0, existentes: (sols ?? []).length, plantilla: null, completado: false };
     }
+    // Ya revisado antes de escribir nada (revisarCompletarReporte); se repite por si
+    // otra corrida lo completó entre tanto.
+    if (await tieneFilaDeClonado(db, ya.id, p.slug)) {
+      throw new Error(`--completar-reporte (${p.slug}): el reporte ya tiene su fila reporte_creado_desde_plantilla.`);
+    }
     existentes = sols ?? [];
+  } else if (COMPLETAR_REPORTE) {
+    throw new Error(`--completar-reporte (${p.slug}): no hay reporte ${REPORTE.ejercicio} que completar.`);
   }
 
   const plantilla = await elegirPlantilla(ctx);
@@ -2190,6 +2236,8 @@ async function main() {
     console.error(`\n❌ No hay ningún prospecto con slug "${SOLO}".`);
     process.exit(2);
   }
+
+  if (COMPLETAR_REPORTE) for (const p of objetivo) await revisarCompletarReporte(ctx, p);
 
   if (SOLO_LIMPIAR || REHACER) {
     paso(SOLO_LIMPIAR ? "Limpieza" : "Limpieza previa (--rehacer)");

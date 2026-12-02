@@ -3,8 +3,9 @@
 Especificación para revisión interna. **Versión 0.63** · 2 de diciembre de 2026.
 
 **Cambios respecto a 0.62** (decisión de Esteban del 2/12/2026): §10, el mockup de prospecto GIS (Grupo Industrial
-Saltillo) creado en staging, con el corte de red del primer intento y su reparación (`asegurarReporte` completa un
-clonado interrumpido), y el Excel de accesos v14.
+Saltillo) creado en staging, con el corte de red del primer intento y su reparación, y el Excel de accesos v14. Corregida
+antes del merge (PR #75): la reparación de `asegurarReporte` se pide con `--completar-reporte --solo <slug>`; la falta
+de la fila de bitácora no sirve de señal, porque los 19 mockups anteriores al 6/10/2026 tampoco la tienen.
 
 **Cambios respecto a 0.61** (decisión de Esteban del 22/11/2026): §10, los nueve PDF de Fondo de Fondos subidos a sus
 nueve solicitudes de demostración en el mockup de staging, con la lectura que propone el extracto.
@@ -2174,19 +2175,29 @@ un error de red, no de datos, pero el script de entonces no registraba su causa.
 - Sin escena y sin la fila `reporte_creado_desde_plantilla` en la bitácora.
 - Volver a correr no lo completaba: con el reporte ya creado, `asegurarReporte` no clonaba nada.
 
-**Reparación (`732f768`).**
-- Un reporte sin la fila `reporte_creado_desde_plantilla` es uno cuyo clonado se interrumpió, porque esa fila se escribe
-  después del ciclo. En ese caso `asegurarReporte` lo completa:
-  - clona las solicitudes de la plantilla cuyo título falta;
-  - repone los recordatorios y el mapeo que falten en las que ya están;
-  - escribe la fila, con `completado`, `existentes` y `clonadas` en el detalle.
-- Un reporte con la fila no se toca, como antes: así una corrida sin `--solo` no les vuelve a clonar a los mockups vivos
-  lo que se haya borrado a mano.
+**Reparación.** La primera versión (`732f768`, con la que se corrió en staging) completaba **todo** reporte sin la fila
+`reporte_creado_desde_plantilla`, porque esa fila se escribe después del ciclo de clonado.
+- **Esa señal no sirve.** Los 19 mockups creados antes del 6/10/2026 tampoco tienen la fila, aunque su clonado terminó
+  (ver «Hueco conocido de la bitácora de los mockups» más abajo; el hueco no se rellena). Lo señaló la revisión
+  automática del PR #75.
+- Con `732f768`, correr el script sin `--solo`, o con `--solo` sobre uno de esos 19, les habría vuelto a clonar las
+  solicitudes borradas o renombradas a mano y les habría escrito la fila. **No pasó:** en staging solo se corrió
+  `--solo gis`.
+- **Corregido antes del merge:** la reparación solo corre con `--completar-reporte --solo <slug>`.
+  - Antes de escribir nada, comprueba que el mockup y su reporte existan y que el reporte no tenga la fila. Si ya la
+    tiene, se detiene sin escribir.
+  - Con la reparación, clona las solicitudes de la plantilla cuyo título falta, repone los recordatorios y el mapeo que
+    falten en las que ya están y escribe la fila, con `completado`, `existentes` y `clonadas` en el detalle.
+  - Sin la bandera, un reporte existente no se toca, con fila o sin ella, como antes de `732f768`.
 - Las fallas de red dejan su `cause` en el log, y la lista blanca de `resumir-credenciales.mjs` las muestra.
-- Probado en local reproduciendo el corte (26 de 37 con el mismo reparto): completó a 37, sin duplicados, y la segunda
-  pasada quedó en 0.
+- **Probado en local:**
+  - un mockup como los 19 viejos (PINFRA local sin la fila y con una solicitud borrada a mano) quedó intacto sin la
+    bandera, en dos corridas (36 solicitudes, sin fila);
+  - la bandera sin `--solo` se rechaza;
+  - el corte de GIS reproducido (26 de 37): sin la bandera no se completa; con la bandera queda en 37, sin duplicados;
+    la bandera otra vez se detiene sin escribir, y la segunda pasada queda en 0.
 
-**Segundo intento (G2, log de las 15:47 UTC) y verificación.**
+**Segundo intento (G2, log de las 15:47 UTC, con `732f768`) y verificación.**
 - G2 dijo `reporte 2025: completado (tenía 26; 11 clonadas de "Plantilla IAS NIIF S1/S2 (con rubros)")`, con 8 cuentas
   que ya existían (contraseñas sin cambio) y 0 errores.
 - La escena quedó en 12 evidencias, 5 capturas, 1 visto bueno y 1 observación. Los estados: 25 solicitado · 9 validado ·
