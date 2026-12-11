@@ -57,6 +57,8 @@ export type AccionEvento =
   | "solicitud_creada"
   | "solicitud_editada"
   | "solicitud_eliminada"
+  // Cambio de área de una solicitud por script (scripts/alta/corregir-reparto.mjs, 11/12/2026).
+  | "solicitud_reasignada"
   | "usuario_creado"
   | "usuario_desactivado"
   | "usuario_reactivado"

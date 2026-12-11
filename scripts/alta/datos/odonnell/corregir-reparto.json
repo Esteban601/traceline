@@ -1,0 +1,20 @@
+{
+  "_nota": "Corrección del reparto del reporte 2025 real de O'Donnell (hallazgo del 11/12/2026, decisión de Esteban): alta-cliente-real.mjs no aplicaba «mueve», y Desarrollo y Construcción y Comercialización quedaron con 0 solicitudes. Las cinco vuelven al área que tenían en el mockup (scripts/crear-demo-prospecto.mjs, entrada odonnell). Además se elimina la solicitud de prueba del reporte 2026. Lo aplica scripts/alta/corregir-reparto.mjs.",
+  "fecha_decision": "2026-12-11",
+  "reporte_ejercicio": 2025,
+  "motivo": "El alta del cliente real (10/11/2026) repartió las solicitudes solo por área de la plantilla, sin las reasignaciones del mockup; esta solicitud vuelve al área que la responde.",
+  "mueve": [
+    { "re": "Riesgos físicos climáticos", "area": "Desarrollo y Construcción" },
+    { "re": "Inversiones y gastos ambientales", "area": "Desarrollo y Construcción" },
+    { "re": "Categoría 2-Bienes de capital", "area": "Desarrollo y Construcción" },
+    { "re": "productos/servicios sostenibles", "area": "Comercialización" },
+    { "re": "Categoría 11-Uso de los productos vendidos", "area": "Comercialización" }
+  ],
+  "eliminar": [
+    {
+      "reporte_ejercicio": 2026,
+      "titulo_empieza": "[PRUEBA] Definición de corto, mediano y largo plazo",
+      "motivo": "Solicitud de prueba creada el 02/12/2026 en el reporte 2026 del cliente real; no es una solicitud de O'Donnell."
+    }
+  ]
+}

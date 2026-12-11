@@ -29,10 +29,13 @@
 //              correo y contraseña siguen igual. Con «invitacion», solo revisa: las altas se hacen en /admin/usuarios
 //              (invitación de un solo uso; la persona fija su contraseña).
 //   reportes   el reporte del año base desde la plantilla «con rubros», SIN escena (sin evidencias, capturas, fechas
-//              ni estados que no sean «pendiente»), con responsables por área; y el reporte siguiente vacío. Año de
+//              ni estados que no sean «pendiente»), con responsables por área; y el reporte siguiente vacío. El área de
+//              cada renglón: la de `mueve` (patrón del título → área, las reasignaciones del mockup) o, si no casa, la
+//              de `mapa_areas` (hallazgo del 11/12/2026: sin `mueve`, O'Donnell dejó dos áreas en 0). Año de
 //              adopción y alivios de los datos; la declaración de cumplimiento (con o sin reserva y su texto tal cual
 //              lo publicó la emisora) si los datos la traen y el destino tiene sus columnas (v46).
-//   verificar  solo lectura: todo lo anterior, con ✓/✗, más los usuarios esperados por área.
+//   verificar  solo lectura: todo lo anterior, con ✓/✗, más los usuarios esperados por área; en el reporte desde la
+//              plantilla, ninguna área del cliente con 0 solicitudes y cada «mueve» en su área.
 //
 // Sesión del staff del seed (admin@irstrat.example), como el panel: RLS activo. Bitácora con los mismos eventos que
 // las acciones del panel. Idempotente: lo que ya está como dicen los datos no se toca. No imprime contraseñas,
@@ -83,6 +86,15 @@ if (!INSTRUMENTOS.includes(D.perfil.tipo_instrumento)) salir(`tipo_instrumento n
 if (D.tenant.slug !== D.mockup.slug && D.mockup.nuevo_slug == null) salir("Datos incoherentes: mockup y real.");
 for (const a of Object.values(D.mapa_areas)) if (!D.areas.includes(a)) salir(`mapa_areas lleva «${a}», que no está en «areas».`);
 for (const a of Object.keys(D.responsables)) if (!D.areas.includes(a)) salir(`responsables lleva «${a}», que no está en «areas».`);
+// `mueve` (hallazgo del 11/12/2026): las reasignaciones del mockup, por título, después de `mapa_areas`. Sin ellas, en
+// O'Donnell, Desarrollo y Construcción y Comercialización quedaron en 0. Texto literal del título (no regex), sin mayúsculas.
+if (D.mueve != null && !Array.isArray(D.mueve)) salir("«mueve» es una lista de { re, area }.");
+const MUEVE = (D.mueve ?? []).map((m) => {
+  if (typeof m?.re !== "string" || !m.re || !D.areas.includes(m.area)) salir(`mueve: cada entrada lleva «re» y un «area» de «areas» (${JSON.stringify(m)}).`);
+  return { ...m, rx: new RegExp(m.re.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i") };
+});
+/** Área de un renglón de la plantilla: la de `mueve` si su título casa con alguna; si no, la de `mapa_areas`. */
+const areaDe = (it) => MUEVE.find((m) => m.rx.test(it.titulo))?.area ?? D.mapa_areas[it.area_asignada];
 for (const u of D.usuarios) if (u.area && !D.areas.includes(u.area)) salir(`Un usuario trae un área que no está en «areas» (${u.area}).`);
 if (!["mockup", "invitacion"].includes(D.usuarios_origen)) salir("usuarios_origen tiene que ser «mockup» o «invitacion».");
 const DESDE_MOCKUP = D.usuarios_origen === "mockup";
@@ -306,6 +318,14 @@ async function pasoReportes() {
   if (sinMapa.length) salir(`La plantilla trae áreas que mapa_areas no traduce: ${sinMapa.join(", ")}`);
   const conRubro = items.filter((i) => i.rubro_taxonomia).length;
   console.log(`Plantilla «${D.plantilla}»: ${items.length} renglones, ${conRubro} con rubro`);
+  for (const m of MUEVE) {
+    const n = items.filter((i) => m.rx.test(i.titulo)).length;
+    if (n !== 1) salir(`mueve «${m.re}» casa con ${n} renglones de la plantilla (se espera 1).`);
+  }
+  const reparto = Object.fromEntries(D.areas.map((a) => [a, items.filter((i) => areaDe(i) === a).length]));
+  console.log(`Reparto por área${MUEVE.length ? ` (con ${MUEVE.length} reasignación(es) de «mueve»)` : ""}: ${D.areas.map((a) => `${a} ${reparto[a]}`).join(" · ")}`);
+  const enCero = D.areas.filter((a) => reparto[a] === 0);
+  if (enCero.length) console.log(`  ⚠ ${enCero.length} área(s) sin solicitudes de la plantilla: ${enCero.join(", ")}. «verificar» exige que ninguna quede en 0: agrega su «mueve» o sus solicitudes.`);
 
   // La declaración de cumplimiento vive en el reporte desde v46; sin esas columnas, no se escribe y se avisa.
   const conDeclaracion = !(await db.from("reportes").select("declaracion_cumplimiento, declaracion_cumplimiento_texto").limit(1)).error;
@@ -329,7 +349,7 @@ async function pasoReportes() {
     let n = 0;
     if (r.desde_plantilla) {
       for (const it of items) {
-        const area = D.mapa_areas[it.area_asignada];
+        const area = areaDe(it);
         const s = await db.from("solicitudes").insert({
           reporte_id: rid, titulo: it.titulo, descripcion: it.descripcion, area_asignada: area, es_cuantitativa: it.es_cuantitativa,
           unidad_esperada: it.unidad_esperada, orden: it.orden, rubro_taxonomia: it.rubro_taxonomia, responsable_cliente_id: resp.get(area) ?? null, origen: "irstrat",
@@ -398,7 +418,7 @@ async function pasoVerificar() {
       if (d.error) console.log(`  ⚠ ${r.ejercicio}: el destino no tiene las columnas de la declaración (v46)`);
       else ok(d.data?.declaracion_cumplimiento === r.declaracion_cumplimiento && (d.data?.declaracion_cumplimiento_texto ?? null) === (r.declaracion_cumplimiento_texto ?? null), `${r.ejercicio}: declaración «${r.declaracion_cumplimiento}»${r.declaracion_cumplimiento_texto ? ", con el texto de la emisora tal cual" : ""}`);
     }
-    const sols = leer(await db.from("solicitudes").select("id, estado, area_asignada, responsable_cliente_id, fecha_limite").eq("reporte_id", rep.id), "solicitudes");
+    const sols = leer(await db.from("solicitudes").select("id, titulo, estado, area_asignada, responsable_cliente_id, fecha_limite").eq("reporte_id", rep.id), "solicitudes");
     if (r.desde_plantilla) {
       const ids = sols.map((s) => s.id);
       const [{ count: ev }, { count: cap }] = ids.length ? await Promise.all([
@@ -409,6 +429,13 @@ async function pasoVerificar() {
       ok((ev ?? 0) === 0 && (cap ?? 0) === 0, `${r.ejercicio}: sin evidencias ni capturas`);
       ok(sols.every((s) => D.areas.includes(s.area_asignada)), `${r.ejercicio}: todas en áreas del cliente`);
       ok(sols.every((s) => s.responsable_cliente_id || !D.responsables[s.area_asignada]), `${r.ejercicio}: responsables asignados por área`);
+      const porArea = Object.fromEntries(D.areas.map((a) => [a, sols.filter((s) => s.area_asignada === a).length]));
+      const enCero = D.areas.filter((a) => porArea[a] === 0);
+      ok(!enCero.length, `${r.ejercicio}: ninguna área en 0 (${D.areas.map((a) => `${a} ${porArea[a]}`).join(" · ")})`);
+      for (const m of MUEVE) {
+        const s = sols.filter((x) => m.rx.test(x.titulo));
+        ok(s.length === 1 && s[0].area_asignada === m.area, `${r.ejercicio}: «${m.re}» en ${m.area}`);
+      }
     } else ok(sols.length === 0, `${r.ejercicio}: vacío`);
   }
   console.log(fallas.length ? `\n✗ ${fallas.length} comprobación(es) en rojo.` : "\n✓ Alta verificada.");
