@@ -169,8 +169,8 @@
    "fuente": "formato",
    "detalle": {
     "gases_cubiertos": "Dióxido de carbono (CO2); Metano (CH4); Óxido nitroso (N2O)",
-    "alcances_cubiertos": "Alcance 2 (emisiones de GEI)",
-    "bruto_neto": "Emisiones brutas de GEI",
+    "alcances_cubiertos": "Alcance 2",
+    "bruto_neto": "Emisiones brutas de gases de efecto invernadero",
     "enfoque_descarbonizacion": "Falso",
     "validacion_tercero": "Falso",
     "procesos_revision": "Se realiza un seguimiento mediante juntas con directivos y proveedores, así como cuantificando el número de proyectos de paneles solares.",
@@ -178,7 +178,7 @@
     "revisiones": "La Entidad está evaluando ajustar la meta debido a restricciones estructurales y regulatorias. Se contempla reducir el número de centros comerciales, priorizando aquellos con viabilidad técnica, y extender el año objetivo a 2032 para asegurar un cumplimiento realista.",
     "resultados": "A la fecha del presente reporte, Planigrupo se encuentra ya en proceso de implementación de su objetivo de reducción del 50% en emisiones de Alcance 2. El plan de instalación de sistemas de energía solar está siendo ejecutado, concluyendo el 2025 con cinto proyectos de generación solar. Avance publicado en el IAS 2025 (p. 83): 5.7%."
    },
-   "nota": "Formato BMV 2025, pp. 6–9 («Objetivo absoluto», p. 7; «Fijado por la entidad», p. 7; validación por tercero «No», p. 8; enfoque de descarbonización sectorial «No», p. 9). El IAS (p. 83) lo lista con la nota «Esta meta es interna de Planigrupo». Valor base 4,607 tCO2e (IAS p. 44): va como dato 2024 de la solicitud 80, no aquí. Observación al cliente: el avance publicado (5.7 %, IAS p. 83) no coincide con la reducción calculada de 4,607 tCO2e (2024, IAS p. 44) a 4,543.9 tCO2e (2025, Formato p. 39), que es 1.37 %. «cinto» (por «cinco») es errata del Formato (p. 8), se conserva literal. Origen: el Formato (p. 7) dice «Fijado por la entidad»; se guarda en la opción del campo, «Fijado por la Emisora»."
+   "nota": "Formato BMV 2025, pp. 6–9 («Objetivo absoluto», p. 7; «Fijado por la entidad», p. 7; validación por tercero «No», p. 8; enfoque de descarbonización sectorial «No», p. 9). El IAS (p. 83) lo lista con la nota «Esta meta es interna de Planigrupo». Valor base 4,607 tCO2e (IAS p. 44): va como dato 2024 de la solicitud 80, no aquí. Observación al cliente: el avance publicado (5.7 %, IAS p. 83) no coincide con la reducción calculada de 4,607 tCO2e (2024, IAS p. 44) a 4,543.9 tCO2e (2025, Formato p. 39), que es 1.37 %. «cinto» (por «cinco») es errata del Formato (p. 8), se conserva literal. Origen: el Formato (p. 7) dice «Fijado por la entidad»; se guarda en la opción del campo, «Fijado por la Emisora». Alcances y bruto/neto se guardan en las opciones del campo («Alcance 2»; «Emisiones brutas de gases de efecto invernadero»); el Formato dice «Alcance 2 (emisiones de GEI)» (S2.36.b.1, p. 8) y «Emisiones brutas de GEI» (S2.36.c.1, p. 9)."
   },
   {
    "nombre": "Implementar medidas de gestión de riesgos ambientales",

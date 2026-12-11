@@ -83,6 +83,46 @@ for (const [clave, f] of Object.entries(D.fuentes)) {
   ETIQUETA[clave] = f.etiqueta;
   PREFIJO[clave] = f.prefijo;
 }
+// Campos cerrados: el valor tiene que ser una opción del campo, no el texto de la fuente (revisión automática del PR #77:
+// «Alcance 2 (emisiones de GEI)» no lo reconoce el editor de objetivos y lo descarta al guardar). El literal de la fuente
+// va en la nota. Copias de lib/objetivos-opciones.ts, app/admin/registros/actions.ts y los CHECK de objetivos.origen_objetivo
+// y registros_clima.tipo, porque el script corre sin TypeScript.
+const CERRADOS = {
+  tipo: { climatico: ["Fijado por la entidad", "Fijado por ley o regulación", "Objetivo de emisiones de gases de efecto invernadero"], sostenibilidad: ["Fijado por la entidad", "Fijado por ley o regulación"] },
+  tipo_objetivo: ["Cuantitativo", "Absoluto", "De intensidad"],
+  origen_objetivo: ["Fijado por la Emisora", "Requerido por ley o regulación"],
+  gases_cubiertos: ["Dióxido de carbono (CO2)", "Metano (CH4)", "Óxido nitroso (N2O)", "Hidrofluorocarburos (HFC)", "Perfluorocarburos (PFC)", "Hexafluoruro de azufre (SF6)", "Trifluoruro de nitrógeno (NF3)"],
+  alcances_cubiertos: ["Alcance 1", "Alcance 2", "Alcance 3"],
+  bruto_neto: ["Emisiones brutas de gases de efecto invernadero", "Emisiones netas de gases de efecto invernadero"],
+  booleano: ["Verdadero", "Falso"],
+  tipo_registro: ["riesgo_fisico", "riesgo_transicion", "oportunidad"],
+  horizonte: ["Corto plazo", "Mediano plazo", "Largo plazo"],
+};
+{
+  const malos = [];
+  const una = (que, v, canon) => { if (v != null && !canon.includes(v)) malos.push(`${que}: «${v}»`); };
+  const varias = (que, v, canon) => { for (const x of String(v ?? "").split("; ").map((s) => s.trim()).filter(Boolean)) una(que, x, canon); };
+  for (const o of D.objetivos ?? []) {
+    const d = o.detalle ?? {};
+    una(`«${o.nombre}» · ámbito`, o.ambito, Object.keys(CERRADOS.tipo));
+    una(`«${o.nombre}» · tipo`, o.tipo, CERRADOS.tipo[o.ambito] ?? []);
+    una(`«${o.nombre}» · tipo_objetivo`, o.tipo_objetivo, CERRADOS.tipo_objetivo);
+    una(`«${o.nombre}» · origen_objetivo`, o.origen_objetivo, CERRADOS.origen_objetivo);
+    varias(`«${o.nombre}» · gases_cubiertos`, d.gases_cubiertos, CERRADOS.gases_cubiertos);
+    varias(`«${o.nombre}» · alcances_cubiertos`, d.alcances_cubiertos, CERRADOS.alcances_cubiertos);
+    una(`«${o.nombre}» · bruto_neto`, d.bruto_neto, CERRADOS.bruto_neto);
+    una(`«${o.nombre}» · validacion_tercero`, d.validacion_tercero, CERRADOS.booleano);
+    una(`«${o.nombre}» · enfoque_descarbonizacion`, d.enfoque_descarbonizacion, CERRADOS.booleano);
+  }
+  for (const r of D.registros ?? []) {
+    una(`registro «${r.nombre}» · tipo`, r.tipo, CERRADOS.tipo_registro);
+    for (const h of r.horizontes ?? []) una(`registro «${r.nombre}» · horizonte`, h, CERRADOS.horizonte);
+  }
+  if (malos.length) {
+    for (const m of malos) console.error(`  ✗ ${m}`);
+    salir(`${malos.length} valor(es) de campos cerrados no son una opción del campo: corrige los datos (el literal de la fuente va en la nota). No se escribió nada.`);
+  }
+}
 const FUENTE_POR_OMISION = D.fuentes.formato ? "formato" : Object.keys(D.fuentes)[0];
 const fuenteDe = (x) => {
   const f = x.fuente ?? FUENTE_POR_OMISION;
