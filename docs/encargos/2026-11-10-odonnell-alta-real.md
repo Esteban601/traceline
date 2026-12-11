@@ -482,6 +482,59 @@ mismo número como total y como promedio por colaborador, y la contradicción va
 p. 55). Siguen pendientes: rotación, combustibles, ingresos sostenibles en %, precio interno del carbono y consumo
 corporativo.
 
+### 5.6 Hallazgo del 11/12/2026: el reparto por área del reporte 2025 real
+
+**Qué pasó.** `alta-cliente-real.mjs` repartía los renglones de la plantilla solo con `mapa_areas`, sin las reasignaciones
+por título del mockup (`mueve` en `crear-demo-prospecto.mjs`). La plantilla no tiene ninguna área que vaya a Desarrollo y
+Construcción ni a Comercialización. Lectura de staging del 11/12/2026, solo lectura:
+
+| Área | Real `odonnell` 2025 (37) | Mockup `odonnell-demo` 2025 (38) |
+|---|---|---|
+| Desarrollo y Construcción | **0** | 3 |
+| Operación de Parques | 23 | 20 |
+| Comercialización | **0** | 2 |
+| Capital Humano | 5 | 6 (incluye «Tasa de rotación», de la demostración) |
+| Administración y Finanzas | 9 | 7 |
+
+Las cinco solicitudes que el mockup reasignaba quedaron así en el real: riesgos físicos climáticos y Categoría 2 en
+Operación de Parques; inversiones y gastos ambientales e ingresos por productos y servicios sostenibles en Administración
+y Finanzas; Categoría 11 en Operación de Parques. El reporte 2026, que debía estar vacío, tenía además una solicitud
+«[PRUEBA] Definición de corto, mediano y largo plazo…», creada desde el lado del cliente el 02/12/2026.
+
+**Corrección (decisión de Esteban del 11/12/2026):**
+- `scripts/alta/corregir-reparto.mjs --tenant odonnell`, con `scripts/alta/datos/odonnell/corregir-reparto.json`:
+  - devuelve las cinco al área que tenían en el mockup, con el usuario de esa área como responsable;
+  - no toca evidencias, capturas, comentarios ni estado; las evidencias conservan su `area_origen`;
+  - bitácora «solicitud_reasignada» (etiqueta nueva en la vista) con área y responsable de antes y de después, motivo y
+    fecha;
+  - elimina la solicitud [PRUEBA] con la regla del panel (solo «pendiente» y sin evidencia), con «solicitud_eliminada»;
+  - verifica que ninguna área quede en 0.
+
+  Lo corre Esteban (revisar y `--aplicar`).
+- `alta-cliente-real.mjs`:
+  - lee `mueve` de los datos (texto del título → área) y lo aplica en `reportes`, que además imprime el reparto por
+    área y avisa de las áreas en 0;
+  - `verificar` exige que ninguna área quede en 0 y que cada `mueve` esté en su área.
+
+  Sirve para Planigrupo.
+
+**Prueba en el stack local:**
+- se reprodujo el estado de staging con el guion anterior: 0/23/0/5/9, con una evidencia y una captura en «Riesgos
+  físicos» y la [PRUEBA] en 2026;
+- la corrección:
+  - revisar: 5 reasignaciones y 1 eliminación;
+  - aplicar: reparto 3/20/2/5/7, evidencia y captura intactas, 5 + 1 eventos en la bitácora;
+  - segunda pasada: 0 y 0;
+- el guion nuevo:
+  - `verificar` en verde en el reparto y en las cinco reasignaciones;
+  - un alta desde cero con `mueve` reparte 3/20/2/5/7 y `verificar` queda en verde salvo el mockup, que no existe en
+    local.
+
+Local limpio después.
+
+**Ojo:** en staging, `verificar` del alta de O'Donnell marcará «sin escena» y «sin evidencias ni capturas» desde la
+precarga (Fase 3). Ya pasaba antes de este cambio: esas dos comprobaciones son del momento del alta.
+
 ## 6. Paradas
 
 1. **Paso 0:** este documento. Parada para las decisiones de §5.
@@ -502,3 +555,4 @@ corporativo.
 | 10/11/2026 | **Fase 3, preparación: precarga 2025 por la vía C** (decisiones §5.5). Script `scripts/alta/precarga-odonnell-2025.mjs`, con revisar y `--aplicar`, y datos `scripts/alta/datos/precarga-odonnell-2025.json`, extraídos del Formato y del IAS y revisados. Escribe 46 cosas: el Perfil (criterio de 21(a)); 9 riesgos y oportunidades con valores 2025; 6 objetivos; 6 capturas y 9 extractos, cada uno con la página recortada como evidencia y la cita; y 15 respuestas de cuestionario. Deja 22 solicitudes pendientes. Evento `precarga_irstrat` en la bitácora («Precarga por IRStrat»), y la lectura de las evidencias en «omitido». **Prueba en el stack local** con el tenant de prueba del alta: revisar con 46 por escribir; el primer aplicar se cortó en el primer extracto (`authenticated` no inserta en `sugerencias_captura`; ahora va con la llave de servicio, como `poblar-demo`); el segundo retomó sin duplicar; segunda pasada en 0. En la base: 15 evidencias sin duplicados, 6 capturas, 9 extractos, capital vacío, 46 eventos y 15 solicitudes en «recibido». Local limpio. Guía `precarga-2025.md` versión 2 y `comandos.md` versión 3 en `~/Downloads/odonnell-alta/`. **Errores propios:** la cita «p. 67» del IAS era la del índice; la página es la 69 (corregido aquí y en `datos.json`); la guía versión 1 convertía la energía a kWh (la vía C no convierte unidades) | **Parada:** revisión de la tabla de revisar |
 | 10/11/2026 | **Tabla de revisar aprobada con dos cambios** (decisión de Esteban). (1) La **20, horas de capacitación**, queda pendiente: la tabla del IAS (p. 55) da 2 horas totales y 2 de promedio por colaborador con 43 colaboradores; va como quinta observación a O'Donnell. (2) La **10, plantilla**, lleva el desglose 2025 de la p. 51 (género 10/33; contrato 43/0; región: Ciudad de México 30, Estado de México 4, Querétaro 9) y el histórico 2023 (54) y 2024 (48) con su año real, con la p. 51 como evidencia; dentro de 2025, el total va al final para que sea la cifra vigente. El script admite series de capturas. **Prueba en el stack local:** revisar con 45 por escribir; aplicar; segunda pasada en 0; en la base, cifra vigente 2025 = 43, 2023 = 54, 2024 = 48, y la 20 sin capturas. Local limpio. Las cinco observaciones a O'Donnell, juntas en `precarga-2025.md` (versión 3) | PR a dev y a main |
 | 10/11/2026 | **Fase 3: precarga 2025 aplicada en staging** (Esteban, `~/Downloads/odonnell-alta/comandos.md` versión 4, desde `main` `e6e292f`). Según Esteban: P1 con 45 por escribir, P2 aplicado (45) y P3, segunda pasada, en 0. En el reporte 2025 de `odonnell` quedan el criterio de 21(a), 9 riesgos y oportunidades, 6 objetivos, 14 capturas en 5 solicitudes, 9 extractos y 15 respuestas de cuestionario; 23 solicitudes pendientes. Observaciones a O'Donnell: siete, en `precarga-2025.md` (se suman el tipo «Absoluto» del objetivo EDGE y los ingresos de la 140 como monto en IF-RS) | **Parada** |
+| 11/12/2026 | **Hallazgo: reparto por área del reporte 2025 real** (§5.6). Lectura de staging: Desarrollo y Construcción y Comercialización en 0 porque el alta no aplicaba `mueve`; una solicitud [PRUEBA] en el reporte 2026. `scripts/alta/corregir-reparto.mjs` (cinco reasignaciones con su responsable y la eliminación, con bitácora; verifica que ninguna área quede en 0) y `alta-cliente-real.mjs` con `mueve` en `reportes` y `verificar`. Prueba en el stack local: 0/23/0/5/9 → 3/20/2/5/7, segunda pasada en 0; local limpio. Comandos en `~/Downloads/odonnell-alta/corregir-reparto.md` | **Parada:** Esteban corre la corrección en staging |
