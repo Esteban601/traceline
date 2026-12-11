@@ -1,0 +1,869 @@
+{
+ "_nota": "Datos de la precarga 2025 de Planigrupo (vía C), extraídos del texto del Formato BMV 2025 publicado (planigrupo-formato-2025.pdf, 49 pp.) y del IAS 2025 (planigrupo-ias-2025.pdf, 96 pp.) con pdftotext y revisados el 11/12/2026: cifras y textos literales, páginas físicas del PDF (1-based). Cuando las fuentes difieren, manda el Formato. El Formato solo trae el año actual: los valores de 2024 vienen del IAS, cada uno con su año real. Decisiones de Esteban del 11/12/2026: 2025 y 2024 con su año; Alcance 3 total y seis categorías del Formato; nueve objetivos de la tabla de metas del IAS (pp. 83–85), el de Alcance 2 desde el Formato; capital de los riesgos (publicado en $0) vacío, con nota.",
+ "tenant": "planigrupo",
+ "ejercicio": 2025,
+ "fecha": "2026-12-11",
+ "marca": "[PRECARGA 2025 IRStrat]",
+ "fuentes": {
+  "formato": {
+   "archivo": "planigrupo-formato-2025.pdf",
+   "ruta": "normas/_fuentes/planigrupo/planigrupo-formato-2025.pdf",
+   "sha256": "01099ee68ce4f925a2f1bb1aeb4aa62e896ae4449488940d30ae45ff994d478c",
+   "etiqueta": "Formato BMV 2025",
+   "prefijo": "PLANI-Formato-2025"
+  },
+  "ias": {
+   "archivo": "planigrupo-ias-2025.pdf",
+   "ruta": "normas/_fuentes/planigrupo/planigrupo-ias-2025.pdf",
+   "sha256": "19fe59fd60ec32d981627a30a6d14b12f23823d6e6fc2f041a6421ca7537e5de",
+   "etiqueta": "IAS 2025",
+   "prefijo": "PLANI-IAS-2025"
+  }
+ },
+ "solicitudes": {
+  "10": "Plantilla y rotación de personal 2025",
+  "20": "Horas de capacitación 2025",
+  "30": "Diversidad e inclusión en plantilla y órganos de gobierno",
+  "40": "Índice de rotación voluntaria 2025 (%)",
+  "50": "Política de derechos humanos y debida diligencia",
+  "60": "Consumo de energía eléctrica 2025 por instalación (kWh)",
+  "70": "Inventario GEI Alcance 1 con memoria de cálculo",
+  "80": "Inventario GEI Alcance 2 (ubicación y mercado)",
+  "90": "Consumo de agua 2025 por fuente (m3)",
+  "100": "Generación y disposición de residuos 2025 (ton)",
+  "110": "Riesgos físicos climáticos en instalaciones",
+  "120": "Consumo de combustibles fósiles 2025",
+  "130": "Inversiones y gastos ambientales 2025 (CAPEX/OPEX)",
+  "140": "Ingresos asociados a productos/servicios sostenibles 2025",
+  "150": "Precio interno del carbono aplicado en decisiones de inversión",
+  "160": "Efectos financieros de riesgos climáticos en estados financieros",
+  "170": "Composición y responsabilidades del Consejo en sostenibilidad",
+  "180": "Competencias del Consejo en temas ESG y clima",
+  "190": "Plan de transición climática y objetivos de reducción",
+  "200": "Análisis de escenarios climáticos y resiliencia",
+  "210": "Consumo eléctrico corporativo 2025 (consolidado Finanzas)",
+  "220": "Emisiones GEI Alcance 3 — total (todas las categorías)",
+  "230": "Emisiones GEI Alcance 3 — Categoría 1-Bienes y servicios adquiridos",
+  "240": "Emisiones GEI Alcance 3 — Categoría 2-Bienes de capital",
+  "250": "Emisiones GEI Alcance 3 — Categoría 3-Actividades relacionadas con el combustible y la energía no incluidas en las emisiones de gases de efecto invernadero de Alcance 1 o Alcance 2",
+  "260": "Emisiones GEI Alcance 3 — Categoría 4-Transporte y distribución",
+  "270": "Emisiones GEI Alcance 3 — Categoría 5-Residuos generados en las operaciones",
+  "280": "Emisiones GEI Alcance 3 — Categoría 6-Viajes de negocios",
+  "290": "Emisiones GEI Alcance 3 — Categoría 7: Desplazamientos de los empleados",
+  "300": "Emisiones GEI Alcance 3 — Categoría 8-Activos en arrendamiento financiero",
+  "310": "Emisiones GEI Alcance 3 — Categoría 9-Transporte y distribución",
+  "320": "Emisiones GEI Alcance 3 — Categoría 10-Transformación de los productos vendidos",
+  "330": "Emisiones GEI Alcance 3 — Categoría 11-Uso de los productos vendidos",
+  "340": "Emisiones GEI Alcance 3 — Categoría 12-Tratamiento de los productos vendidos al final de su vida útil",
+  "350": "Emisiones GEI Alcance 3 — Categoría 13-Activos arrendados en fases posteriores",
+  "360": "Emisiones GEI Alcance 3 — Categoría 14-Franquicias",
+  "370": "Emisiones GEI Alcance 3 — Categoría 15-Inversiones",
+  "380": "Código de Ética",
+  "390": "Código de Ética para Terceros",
+  "400": "Política Anticorrupción",
+  "410": "Política de Prevención de Lavado de Dinero",
+  "420": "Estatutos sociales: Consejo de Administración, comités y vigilancia"
+ },
+ "perfil": {
+  "criterio_cuantificacion": {
+   "texto": "Al 31 de diciembre de 2025, la Entidad presenta información cualitativa sobre los posibles efectos financieros asociados a riesgos físicos que afectan a la entidad. En la evaluación realizada, los potenciales impactos vinculados con estos riesgos se encuentran incorporados dentro de rubros operativos y financieros más amplios, por lo que la Entidad continúa trabajando en la homologación de estimaciones y políticas para la cuantificación de los potenciales impactos contables de los riesgos.",
+   "fuente": "formato",
+   "paginas": [
+    32
+   ]
+  },
+  "congruencia_estados_financieros": {
+   "pendiente": "El Formato no trae una declaración de congruencia de datos y supuestos con los estados financieros (NIIF S2 B65(e)); lo más cercano es la p. 46 («No se consideraron impactos materiales en el periodo de reporte y por ende no existe una conexión con los estados financieros y sus revelaciones.»), que trata la conexión de los riesgos físicos con los estados financieros, no la congruencia de datos y supuestos. El IAS 2025 tampoco la trae."
+  }
+ },
+ "registros": [
+  {
+   "n": 1,
+   "nombre": "Inundaciones",
+   "tipo": "riesgo_fisico",
+   "categoria_formato": "Riesgo",
+   "tipo_formato": "Riesgo físico",
+   "horizontes": [
+    "Mediano plazo",
+    "Largo plazo"
+   ],
+   "descripcion": "Riesgo físico asociado a eventos climáticos extremos de inundaciones que pueden ocasionar daños significativos o pérdida de inmuebles, así como generar incrementos en los costos de seguros, reparaciones y mantenimiento.",
+   "paginas": [
+    3,
+    4
+   ],
+   "fuente": "formato",
+   "valores": {
+    "cantidad_activos": 24,
+    "porcentaje": 68.0,
+    "notas": "Formato BMV 2025, pp. 3–4: 24 activos vulnerables («El número corresponde a la cantidad de propiedades.», nota al pie, p. 49); porcentaje publicado como 0.68 (también en la tabla de la p. 42), se guarda como 68 %. Gasto de capital publicado en $0 (p. 4). Gasto de capital, financiación e inversión publicados en $0 o sin importe (la tabla de la p. 43 trae texto en lugar de importe en «Cantidad de gasto de capital»; nota al pie de la p. 49: «no representan gastos de capital materiales»): se dejan vacíos, como en O'Donnell."
+   }
+  },
+  {
+   "n": 2,
+   "nombre": "Sequías",
+   "tipo": "riesgo_fisico",
+   "categoria_formato": "Riesgo",
+   "tipo_formato": "Riesgo físico",
+   "horizontes": [
+    "Mediano plazo",
+    "Largo plazo"
+   ],
+   "descripcion": "Riesgo de incremento en costos de operación por escasez de agua derivado de sequía que obliga al abastecimiento mediante pipas.",
+   "paginas": [
+    4,
+    5
+   ],
+   "fuente": "formato",
+   "valores": {
+    "cantidad_activos": 33,
+    "porcentaje": 94.0,
+    "notas": "Formato BMV 2025, pp. 4–5: 33 activos vulnerables («El número corresponde a la cantidad de propiedades.», nota al pie, p. 49); porcentaje publicado como 0.94 (también en la tabla de la p. 42), se guarda como 94 %. La ficha de las pp. 4–5 no trae la línea de gasto de capital. Gasto de capital, financiación e inversión publicados en $0 o sin importe (la tabla de la p. 43 trae texto en lugar de importe en «Cantidad de gasto de capital»; nota al pie de la p. 49: «no representan gastos de capital materiales»): se dejan vacíos, como en O'Donnell."
+   }
+  },
+  {
+   "n": 3,
+   "nombre": "Calor extremo",
+   "tipo": "riesgo_fisico",
+   "categoria_formato": "Riesgo",
+   "tipo_formato": "Riesgo físico",
+   "horizontes": [
+    "Mediano plazo",
+    "Largo plazo"
+   ],
+   "descripcion": "Riesgo de incremento en gasto de operación derivado del aumento del consumo eléctrico, impulsado por calor extremo.",
+   "paginas": [
+    5,
+    6
+   ],
+   "fuente": "formato",
+   "valores": {
+    "cantidad_activos": 25,
+    "porcentaje": 71.0,
+    "notas": "Formato BMV 2025, pp. 5–6: 25 activos vulnerables («El número corresponde a la cantidad de propiedades.», nota al pie, p. 49); porcentaje publicado como 0.71 (también en la tabla de la p. 42), se guarda como 71 %. La ficha de las pp. 5–6 no trae la línea de gasto de capital. Gasto de capital, financiación e inversión publicados en $0 o sin importe (la tabla de la p. 43 trae texto en lugar de importe en «Cantidad de gasto de capital»; nota al pie de la p. 49: «no representan gastos de capital materiales»): se dejan vacíos, como en O'Donnell."
+   }
+  }
+ ],
+ "objetivos": [
+  {
+   "nombre": "Reducción de las emisiones de Alcance 2",
+   "ambito": "climatico",
+   "tipo": "Objetivo de emisiones de gases de efecto invernadero",
+   "metrica": "Emisiones de gases de efecto invernadero de Alcance 2",
+   "proposito_objetivo": "Planigrupo ha establecido una meta de reducción del 50% en las emisiones de Alcance 2 a través de la instalación de sistemas de energía solar en sus centros comerciales.",
+   "parte_entidad": "Es aplicable a Planigrupo en su totalidad.",
+   "periodo_aplicacion": "2024-2030",
+   "periodo_base": "2024",
+   "hito_intermedio": "Durante 2025 se concluyeron cinco proyectos de generación solar.",
+   "tipo_objetivo": "Absoluto",
+   "alineacion_acuerdo_internacional": "El Acuerdo de París, que establece el compromiso global de limitar el calentamiento por debajo de 1.5°C y bajo el cual México es signatario a presentar Contribuciones Determinadas a Nivel Nacional (NDC) con metas de reducción de emisiones y transición hacia energías limpias, ha influido en la definición del objetivo de Planigrupo de reducir sus emisiones de Alcance 2.",
+   "origen_objetivo": "Fijado por la Emisora",
+   "descripcion": null,
+   "meta": "Reducción del 50% en las emisiones de Alcance 2",
+   "paginas": [
+    6,
+    7,
+    8,
+    9
+   ],
+   "fuente": "formato",
+   "detalle": {
+    "gases_cubiertos": "Dióxido de carbono (CO2); Metano (CH4); Óxido nitroso (N2O)",
+    "alcances_cubiertos": "Alcance 2 (emisiones de GEI)",
+    "bruto_neto": "Emisiones brutas de GEI",
+    "enfoque_descarbonizacion": "Falso",
+    "validacion_tercero": "Falso",
+    "procesos_revision": "Se realiza un seguimiento mediante juntas con directivos y proveedores, así como cuantificando el número de proyectos de paneles solares.",
+    "metricas_supervision": "Emisiones de gases de efecto invernadero de Alcance 2",
+    "revisiones": "La Entidad está evaluando ajustar la meta debido a restricciones estructurales y regulatorias. Se contempla reducir el número de centros comerciales, priorizando aquellos con viabilidad técnica, y extender el año objetivo a 2032 para asegurar un cumplimiento realista.",
+    "resultados": "A la fecha del presente reporte, Planigrupo se encuentra ya en proceso de implementación de su objetivo de reducción del 50% en emisiones de Alcance 2. El plan de instalación de sistemas de energía solar está siendo ejecutado, concluyendo el 2025 con cinto proyectos de generación solar. Avance publicado en el IAS 2025 (p. 83): 5.7%."
+   },
+   "nota": "Formato BMV 2025, pp. 6–9 («Objetivo absoluto», p. 7; «Fijado por la entidad», p. 7; validación por tercero «No», p. 8; enfoque de descarbonización sectorial «No», p. 9). El IAS (p. 83) lo lista con la nota «Esta meta es interna de Planigrupo». Valor base 4,607 tCO2e (IAS p. 44): va como dato 2024 de la solicitud 80, no aquí. Observación al cliente: el avance publicado (5.7 %, IAS p. 83) no coincide con la reducción calculada de 4,607 tCO2e (2024, IAS p. 44) a 4,543.9 tCO2e (2025, Formato p. 39), que es 1.37 %. «cinto» (por «cinco») es errata del Formato (p. 8), se conserva literal. Origen: el Formato (p. 7) dice «Fijado por la entidad»; se guarda en la opción del campo, «Fijado por la Emisora»."
+  },
+  {
+   "nombre": "Implementar medidas de gestión de riesgos ambientales",
+   "ambito": "climatico",
+   "tipo": "Fijado por la entidad",
+   "metrica": "Porcentaje de medidas implementadas",
+   "proposito_objetivo": "Implementar medidas de gestión de riesgos ambientales",
+   "parte_entidad": null,
+   "periodo_aplicacion": null,
+   "periodo_base": null,
+   "hito_intermedio": null,
+   "tipo_objetivo": null,
+   "alineacion_acuerdo_internacional": null,
+   "origen_objetivo": null,
+   "descripcion": "Línea base: 0",
+   "meta": "Al año 2030 haber implementado al menos el 50% de las medidas de prevención y mitigación planteadas por los resultados de Evaluación de Riesgos Climáticos, con línea base de 0",
+   "paginas": [
+    82,
+    83
+   ],
+   "fuente": "ias",
+   "detalle": {
+    "resultados": "En proceso"
+   },
+   "nota": "Tipo según el IAS 2025, p. 82: «Planigrupo ha definido sus propias metas específicas». Periodo de aplicación sin año de inicio publicado (solo el año meta, en la meta). El Formato BMV 2025 no declara este objetivo; se carga desde el IAS (decisión de Esteban del 11/12/2026)."
+  },
+  {
+   "nombre": "Reducir el consumo de agua potable",
+   "ambito": "sostenibilidad",
+   "tipo": "Fijado por la entidad",
+   "metrica": "Porcentaje de agua residual tratada reutilizada",
+   "proposito_objetivo": "Reducir el consumo de agua potable",
+   "parte_entidad": null,
+   "periodo_aplicacion": null,
+   "periodo_base": null,
+   "hito_intermedio": null,
+   "tipo_objetivo": null,
+   "alineacion_acuerdo_internacional": null,
+   "origen_objetivo": null,
+   "descripcion": "Línea base: 0%",
+   "meta": "Al año 2030 sustituir el uso de al menos un 1.5% de agua potable mediante el aprovechamiento de agua residual tratada en actividades no críticas, con línea base de 0%",
+   "paginas": [
+    82,
+    83
+   ],
+   "fuente": "ias",
+   "detalle": {
+    "resultados": "En proceso"
+   },
+   "nota": "Tipo según el IAS 2025, p. 82: «Planigrupo ha definido sus propias metas específicas». El Formato BMV 2025 no declara este objetivo; periodo de aplicación sin año de inicio publicado (solo el año meta, en la meta)."
+  },
+  {
+   "nombre": "Reducir el porcentaje de residuos que se confinan o envían a rellenos sanitarios",
+   "ambito": "sostenibilidad",
+   "tipo": "Fijado por la entidad",
+   "metrica": "Porcentaje de residuos reciclados/revalorizados",
+   "proposito_objetivo": "Reducir el porcentaje de residuos que se confinan o envían a rellenos sanitarios",
+   "parte_entidad": null,
+   "periodo_aplicacion": null,
+   "periodo_base": null,
+   "hito_intermedio": null,
+   "tipo_objetivo": null,
+   "alineacion_acuerdo_internacional": null,
+   "origen_objetivo": null,
+   "descripcion": "Línea base: 14.78 (15%)",
+   "meta": "Al año 2030 al menos el 25% de nuestros residuos son valorizados mediante reciclaje o aprovechamiento en otros procesos productivos, con una línea base de 14.78 (15%)",
+   "paginas": [
+    82,
+    83
+   ],
+   "fuente": "ias",
+   "detalle": {
+    "resultados": "En proceso"
+   },
+   "nota": "Tipo según el IAS 2025, p. 82: «Planigrupo ha definido sus propias metas específicas». El Formato BMV 2025 no declara este objetivo; periodo de aplicación sin año de inicio publicado (solo el año meta, en la meta)."
+  },
+  {
+   "nombre": "Cero accidentes fatales en personal interno y contratistas",
+   "ambito": "sostenibilidad",
+   "tipo": "Fijado por la entidad",
+   "metrica": "N° de accidentes fatales en operación",
+   "proposito_objetivo": "Prevenir y reducir el riesgo de accidentes en nuestros centros de trabajo",
+   "parte_entidad": null,
+   "periodo_aplicacion": null,
+   "periodo_base": null,
+   "hito_intermedio": null,
+   "tipo_objetivo": null,
+   "alineacion_acuerdo_internacional": null,
+   "origen_objetivo": null,
+   "descripcion": null,
+   "meta": "Cero accidentes fatales en personal interno y contratistas",
+   "paginas": [
+    82,
+    84
+   ],
+   "fuente": "ias",
+   "detalle": {
+    "resultados": "0 accidentes fatales"
+   },
+   "nota": "Tipo según el IAS 2025, p. 82: «Planigrupo ha definido sus propias metas específicas». El Formato BMV 2025 no declara este objetivo; periodo de aplicación sin año de inicio publicado (solo el año meta, en la meta)."
+  },
+  {
+   "nombre": "Disminuir en un 40% la tasa de accidentabilidad al 2030",
+   "ambito": "sostenibilidad",
+   "tipo": "Fijado por la entidad",
+   "metrica": "N° de accidentes/HH laboradas",
+   "proposito_objetivo": "Prevenir y reducir el riesgo de accidentes en nuestros centros de trabajo",
+   "parte_entidad": null,
+   "periodo_aplicacion": null,
+   "periodo_base": null,
+   "hito_intermedio": null,
+   "tipo_objetivo": null,
+   "alineacion_acuerdo_internacional": null,
+   "origen_objetivo": null,
+   "descripcion": "Línea base: 0.61",
+   "meta": "Disminuir en un 40% la tasa de accidentabilidad al 2030 con línea base de 0.61",
+   "paginas": [
+    82,
+    84
+   ],
+   "fuente": "ias",
+   "detalle": {
+    "resultados": "En proceso"
+   },
+   "nota": "Tipo según el IAS 2025, p. 82: «Planigrupo ha definido sus propias metas específicas». El Formato BMV 2025 no declara este objetivo; periodo de aplicación sin año de inicio publicado (solo el año meta, en la meta)."
+  },
+  {
+   "nombre": "Mantener una participación de mujeres por encima del 50%",
+   "ambito": "sostenibilidad",
+   "tipo": "Fijado por la entidad",
+   "metrica": "Porcentaje de mujeres en fuerza",
+   "proposito_objetivo": "Propiciar una cultura organizacional sólida, inclusiva y orientada al bienestar de las colaboradoras y los colaboradores",
+   "parte_entidad": null,
+   "periodo_aplicacion": null,
+   "periodo_base": null,
+   "hito_intermedio": null,
+   "tipo_objetivo": null,
+   "alineacion_acuerdo_internacional": null,
+   "origen_objetivo": null,
+   "descripcion": "Línea base: 52%",
+   "meta": "Mantener una participación de mujeres por encima del 50% sobre la plantilla total al 2030, con una línea base del 52%.",
+   "paginas": [
+    82,
+    84
+   ],
+   "fuente": "ias",
+   "detalle": {
+    "resultados": "Cumpliendo"
+   },
+   "nota": "Tipo según el IAS 2025, p. 82: «Planigrupo ha definido sus propias metas específicas». El Formato BMV 2025 no declara este objetivo; periodo de aplicación sin año de inicio publicado (solo el año meta, en la meta)."
+  },
+  {
+   "nombre": "Incrementar en 2026 en un 10% el promedio de horas de capacitación por persona",
+   "ambito": "sostenibilidad",
+   "tipo": "Fijado por la entidad",
+   "metrica": "Horas de capacitación/persona",
+   "proposito_objetivo": "Propiciar una cultura organizacional sólida, inclusiva y orientada al bienestar de las colaboradoras y los colaboradores",
+   "parte_entidad": null,
+   "periodo_aplicacion": null,
+   "periodo_base": null,
+   "hito_intermedio": null,
+   "tipo_objetivo": null,
+   "alineacion_acuerdo_internacional": null,
+   "origen_objetivo": null,
+   "descripcion": "Línea base: 11.65",
+   "meta": "Incrementar en 2026 en un 10% el promedio de horas de capacitación por persona impartida por la división de infraestructura con una línea base de 11.65",
+   "paginas": [
+    82,
+    84
+   ],
+   "fuente": "ias",
+   "detalle": {
+    "resultados": "En proceso"
+   },
+   "nota": "Tipo según el IAS 2025, p. 82: «Planigrupo ha definido sus propias metas específicas». El Formato BMV 2025 no declara este objetivo; periodo de aplicación sin año de inicio publicado (solo el año meta, en la meta). La línea base (11.65, p. 84) no coincide con el promedio de 11 horas por persona de la p. 54 ni con 3,416 h / 298 colaboradores = 11.46: observación al cliente."
+  },
+  {
+   "nombre": "Consolidar el sistema de gestión antisoborno de la Compañía",
+   "ambito": "sostenibilidad",
+   "tipo": "Fijado por la entidad",
+   "metrica": "Porcentaje de operaciones certificadas/operaciones a certificar",
+   "proposito_objetivo": "Consolidar el sistema de gestión antisoborno de la Compañía",
+   "parte_entidad": null,
+   "periodo_aplicacion": null,
+   "periodo_base": null,
+   "hito_intermedio": null,
+   "tipo_objetivo": null,
+   "alineacion_acuerdo_internacional": null,
+   "origen_objetivo": null,
+   "descripcion": "Línea base: 0%",
+   "meta": "Obtener en 2027 la certificación del sistema de gestión antisoborno ISO 37001 para Inmobiliaria con una línea base de 0%",
+   "paginas": [
+    82,
+    85
+   ],
+   "fuente": "ias",
+   "detalle": {
+    "resultados": "En proceso"
+   },
+   "nota": "Tipo según el IAS 2025, p. 82: «Planigrupo ha definido sus propias metas específicas». El Formato BMV 2025 no declara este objetivo; periodo de aplicación sin año de inicio publicado (solo el año meta, en la meta)."
+  }
+ ],
+ "capturas": [
+  {
+   "orden": 10,
+   "unidad": "personas",
+   "fuente": "ias",
+   "paginas": [
+    52
+   ],
+   "serie": [
+    {
+     "periodo": "2025",
+     "valor": 159,
+     "parte": "Mujeres",
+     "cita": "Plantilla por género 2025, Mujeres: 159 (p. 52, «integrada por 159 mujeres y 139 hombres»)."
+    },
+    {
+     "periodo": "2025",
+     "valor": 139,
+     "parte": "Hombres",
+     "cita": "Plantilla por género 2025, Hombres: 139 (p. 52)."
+    },
+    {
+     "periodo": "2025",
+     "valor": 298,
+     "cita": "«Al cierre de diciembre de 2025, Planigrupo contaba con una plantilla de 298 colaboradores de jornada completa» (p. 52). Sin cifras de 2024 ni de rotación."
+    }
+   ]
+  },
+  {
+   "orden": 70,
+   "unidad": "tCO2e",
+   "fuente": "formato",
+   "paginas": [
+    39
+   ],
+   "serie": [
+    {
+     "periodo": "2024",
+     "valor": 164,
+     "fuente": "ias",
+     "paginas": [
+      44
+     ],
+     "cita": "Alcance 1 2024: 164 tCO2e (IAS p. 44, tabla «EMISIONES tCO2e»; desglose en la p. 45: gas natural 148, diésel 15, gasolina 1). El Formato no publica 2024."
+    },
+    {
+     "periodo": "2025",
+     "valor": 152.34,
+     "cita": "«Emisiones de gases de efecto invernadero de Alcance 1 … Año Actual 152.34» (Formato p. 39; también p. 40, grupo contable consolidado). El IAS (pp. 44–45) lo redondea a 152 (gas natural 144, diésel 5, gasolina 3). GHG Protocol, enfoque operativo (p. 40)."
+    }
+   ]
+  },
+  {
+   "orden": 80,
+   "unidad": "tCO2e",
+   "fuente": "formato",
+   "paginas": [
+    39,
+    41
+   ],
+   "serie": [
+    {
+     "periodo": "2024",
+     "valor": 4607,
+     "fuente": "ias",
+     "paginas": [
+      44
+     ],
+     "cita": "Alcance 2 2024: 4,607 tCO2e (IAS p. 44, tabla «EMISIONES tCO2e»); es la base 2024 del objetivo de reducción. El 4,696.24 del Formato (pp. 40–41) es «Alcance 1 y 2» de 2025 (152.34 + 4,543.9), no Alcance 2 de 2024."
+    },
+    {
+     "periodo": "2025",
+     "valor": 4543.9,
+     "cita": "«Emisiones de gases de efecto invernadero de Alcance 2 … Año Actual 4,543.9» (Formato p. 39; también p. 40). Basadas en la ubicación (location-based), con factores de emisión promedio de la red eléctrica de México (p. 41). Basadas en el mercado: sin cifra; la p. 41 menciona los PPAs en sitio «considerado bajo el enfoque basado en el mercado (market-based)». El IAS (p. 44) lo redondea a 4,544."
+    }
+   ]
+  },
+  {
+   "orden": 90,
+   "unidad": "m³",
+   "fuente": "ias",
+   "paginas": [
+    48
+   ],
+   "serie": [
+    {
+     "periodo": "2024",
+     "valor": 267071,
+     "parte": "Municipal",
+     "cita": "Extracción 2024, Municipal: 267,071 m³ (p. 48)."
+    },
+    {
+     "periodo": "2024",
+     "valor": 14962,
+     "parte": "Pipa",
+     "cita": "Extracción 2024, Pipa: 14,962 m³ (p. 48). Extracción superficial 2024: «-» («Se inició la medición hasta el 2025»); no se captura."
+    },
+    {
+     "periodo": "2024",
+     "valor": 282033,
+     "cita": "Extracción total 2024: 282,033 m³ (p. 48). Es extracción, como la declara la fuente; no publica consumo."
+    },
+    {
+     "periodo": "2025",
+     "valor": 274432,
+     "parte": "Municipal",
+     "cita": "Extracción 2025, Municipal: 274,432 m³ (p. 48)."
+    },
+    {
+     "periodo": "2025",
+     "valor": 24000,
+     "parte": "Extracción superficial",
+     "cita": "Extracción 2025, Extracción superficial: 24,000 m³ (p. 48; «Se inició la medición hasta el 2025»)."
+    },
+    {
+     "periodo": "2025",
+     "valor": 12002,
+     "parte": "Pipa",
+     "cita": "Extracción 2025, Pipa: 12,002 m³ (p. 48)."
+    },
+    {
+     "periodo": "2025",
+     "valor": 310434,
+     "cita": "«En 2025, la extracción total de agua en las operaciones de la Compañía fue de 310,434 m³» (p. 48). Es extracción, como la declara la fuente; no publica consumo ni descargas."
+    }
+   ]
+  },
+  {
+   "orden": 100,
+   "unidad": "t",
+   "fuente": "ias",
+   "paginas": [
+    48
+   ],
+   "serie": [
+    {
+     "periodo": "2024",
+     "valor": 3428,
+     "parte": "Confinamiento",
+     "cita": "Residuos 2024, Confinamiento: 3,428 t (p. 48)."
+    },
+    {
+     "periodo": "2024",
+     "valor": 211,
+     "parte": "Reciclaje",
+     "cita": "Residuos 2024, Reciclaje: 211 t (p. 48)."
+    },
+    {
+     "periodo": "2024",
+     "valor": 165,
+     "parte": "Compostaje",
+     "cita": "Residuos 2024, Compostaje: 165 t (p. 48)."
+    },
+    {
+     "periodo": "2024",
+     "valor": 3805,
+     "cita": "Total 2024 de la tabla «RESIDUOS NO DESTINADOS A ELIMINACIÓN»: 3,805 t (p. 48). Incluye 3,428 t de confinamiento, que es eliminación."
+    },
+    {
+     "periodo": "2025",
+     "valor": 3717.62,
+     "parte": "Confinamiento",
+     "cita": "«3,717.62 toneladas se enviaron a confinamiento controlado» (p. 48; la tabla lo redondea a 3,717)."
+    },
+    {
+     "periodo": "2025",
+     "valor": 472.66,
+     "parte": "Reciclaje",
+     "cita": "«472.66 toneladas se destinaron a reciclaje» (p. 48; la tabla: 472)."
+    },
+    {
+     "periodo": "2025",
+     "valor": 172.56,
+     "parte": "Compostaje",
+     "cita": "«172.56 toneladas se canalizaron a procesos de compostaje» (p. 48; la tabla: 172)."
+    },
+    {
+     "periodo": "2025",
+     "valor": 4364,
+     "cita": "«la Compañía gestionó 4,364 toneladas de residuos no destinados a eliminación» (p. 48). Es el total publicado; incluye 3,717.62 t de confinamiento controlado, que es eliminación, no valorización (observación al cliente). Sin desglose peligrosos/no peligrosos."
+    }
+   ]
+  },
+  {
+   "orden": 220,
+   "unidad": "tCO2e",
+   "fuente": "formato",
+   "paginas": [
+    39
+   ],
+   "serie": [
+    {
+     "periodo": "2024",
+     "valor": 16938,
+     "fuente": "ias",
+     "paginas": [
+      44
+     ],
+     "cita": "Alcance 3 2024: 16,938 tCO2e (IAS p. 44, tabla «EMISIONES tCO2e»), sin desglose por categoría."
+    },
+    {
+     "periodo": "2025",
+     "valor": 12779.018,
+     "cita": "«Emisiones de gases de efecto invernadero de Alcance 3 … Año Actual 12,779.018» (Formato p. 39; también p. 48). Suma de las seis categorías desglosadas en las pp. 41–42. El IAS (pp. 44 y 47) lo redondea a 12,779."
+    }
+   ]
+  },
+  {
+   "orden": 230,
+   "valor": 1117.571,
+   "unidad": "tCO2e",
+   "fuente": "formato",
+   "paginas": [
+    41
+   ],
+   "cita": "«Categoría 1-Bienes y servicios adquiridos Año Actual 1,117.571» (p. 41)."
+  },
+  {
+   "orden": 240,
+   "valor": 8567.508,
+   "unidad": "tCO2e",
+   "fuente": "formato",
+   "paginas": [
+    41
+   ],
+   "cita": "«Categoría 2-Bienes de capital Año Actual 8,567.508» (p. 41)."
+  },
+  {
+   "orden": 250,
+   "valor": 1213,
+   "unidad": "tCO2e",
+   "fuente": "formato",
+   "paginas": [
+    41
+   ],
+   "cita": "«Categoría 3-Actividades relacionadas con el combustible y la energía no incluidas en las emisiones de gases de efecto invernadero de Alcance 1 o Alcance 2 Año Actual 1,213» (p. 41)."
+  },
+  {
+   "orden": 260,
+   "valor": 0.61,
+   "unidad": "tCO2e",
+   "fuente": "formato",
+   "paginas": [
+    41
+   ],
+   "cita": "«Categoría 4-Transporte y distribución Año Actual 0.61» (p. 41); la p. 40 la describe como «transporte y distribución aguas arriba»."
+  },
+  {
+   "orden": 270,
+   "valor": 1849.329,
+   "unidad": "tCO2e",
+   "fuente": "formato",
+   "paginas": [
+    42
+   ],
+   "cita": "«Categoría 5-Residuos generados en las operaciones Año Actual 1,849.329» (p. 42)."
+  },
+  {
+   "orden": 290,
+   "valor": 31,
+   "unidad": "tCO2e",
+   "fuente": "formato",
+   "paginas": [
+    42
+   ],
+   "cita": "«Categoría 7-Desplazamientos de los empleados Año Actual 31» (p. 42)."
+  }
+ ],
+ "textos": [
+  {
+   "orden": 30,
+   "fuente": "ias",
+   "paginas": [
+    52,
+    84
+   ],
+   "extracto": "Al cierre de diciembre de 2025, Planigrupo contaba con una plantilla de 298 colaboradores de jornada completa, integrada por 159 mujeres y 139 hombres. Mantener una participación de mujeres por encima del 50% sobre la plantilla total al 2030, con una línea base del 52%."
+  },
+  {
+   "orden": 50,
+   "fuente": "ias",
+   "paginas": [
+    57
+   ],
+   "extracto": "Mantenemos nuestro compromiso de respetar y proteger los derechos humanos de todos nuestros colaboradores, clientes y proveedores. Este principio orienta nuestra forma de actuar y se fortalece mediante nuestros valores corporativos y la implementación de políticas específicas que aseguran condiciones laborales adecuadas para nuestro equipo, así como relaciones contractuales íntegras a lo largo de toda nuestra cadena de valor."
+  },
+  {
+   "orden": 110,
+   "fuente": "formato",
+   "paginas": [
+    3,
+    4,
+    5
+   ],
+   "extracto": "1. Inundaciones: Riesgo físico asociado a eventos climáticos extremos de inundaciones que pueden ocasionar daños significativos o pérdida de inmuebles, así como generar incrementos en los costos de seguros, reparaciones y mantenimiento. 2. Sequías: Riesgo de incremento en costos de operación por escasez de agua derivado de sequía que obliga al abastecimiento mediante pipas. 3. Calor extremo: Riesgo de incremento en gasto de operación derivado del aumento del consumo eléctrico, impulsado por calor extremo."
+  },
+  {
+   "orden": 130,
+   "fuente": "formato",
+   "paginas": [
+    49
+   ],
+   "extracto": "La organización destina inversiones de capital a la mitigación del riesgo de inundaciones, principalmente a través de actividades de mantenimiento preventivo las cuales no representan gastos de capital materiales y son del curso normal de la operación en sus activos con el fin de reforzar la capacidad de los centros comerciales para manejar episodios de precipitación intensa. La organización realiza inversiones de capital, que no representan gastos de capital materiales y son del curso normal de sus operaciones, enfocadas en mitigar el riesgo de sequía, principalmente a través del mantenimiento continuo de los sistemas de tratamiento y reutilización de agua, así como en mejoras en equipos para mejorar el uso del agua y reducir el consumo. La organización realiza inversiones de capital, las cuales no representan gastos de capital materiales y son del curso de la operación, enfocadas en mitigar el riesgo de aumento de gastos de energía, principalmente a través de contratos de PPA en sitio, así como la modernización de luminarias hacia tecnologías más eficientes."
+  },
+  {
+   "orden": 150,
+   "fuente": "formato",
+   "paginas": [
+    47,
+    48
+   ],
+   "extracto": "La entidad está aplicando un precio del carbono en la toma de decisiones: No. N/A – Planigrupo no cuenta con precios internos del carbono."
+  },
+  {
+   "orden": 160,
+   "fuente": "formato",
+   "paginas": [
+    23,
+    24,
+    46
+   ],
+   "extracto": "Durante el periodo de reporte, la Entidad no identificó impactos significativos o materiales derivados de los riesgos relacionados con el clima que afectaran su situación financiera. La evaluación se actualizará de manera periódica conforme evolucione la exposición al riesgo climático y se disponga de nueva información relevante. Durante el periodo de reporte, la Entidad no identificó impactos significativos o materiales derivados de los riesgos relacionados con el clima que afectaran su rendimiento financiero. La evaluación se actualizará de manera periódica conforme evolucione la exposición al riesgo climático y se disponga de nueva información relevante. Durante el periodo de reporte, la Entidad no identificó impactos significativos o materiales derivados de los riesgos relacionados con el clima que afectaran sus flujos de efectivo. La evaluación se actualizará de manera periódica conforme evolucione la exposición al riesgo climático y se disponga de nueva información relevante. Con base en la evaluación realizada, la Entidad no ha identificado, hasta el momento, una probabilidad significativa de generar un ajuste material en el próximo periodo anual a los importes en libros de los activos o pasivos reconocidos en los estados financieros en relación con los riesgos presentandos en la presente divulgación. La Entidad continuará monitoreando los riesgos y actualizará esta evaluación conforme evolucione la información disponible. No se consideraron impactos materiales en el periodo de reporte y por ende no existe una conexión con los estados financieros y sus revelaciones."
+  },
+  {
+   "orden": 170,
+   "fuente": "formato",
+   "paginas": [
+    9,
+    10,
+    11
+   ],
+   "extracto": "El Comité Ejecutivo de Planigrupo es el órgano responsable de la supervisión de los riesgos y oportunidades relacionados con el clima. La composición del Comité Ejecutivo es la siguiente: • Mónica Cerda (Subdirectora de trámites y permisos) • Fernando Villareal (Director de Finanzas) • Julio Ricaud Garza (Director de Operaciones) • Ricardo Arce Castellanos (CEO) • Carla Rangel (Directora de Construcción) • José Ignacio Moreno Ortiz (Director Jurídico) Las responsabilidades de este comité incluyen entre otros, el seguimiento mensual a las métricas de proyectos con impacto ambiental, tales como los paneles solares, certificaciones ambientales y eficiencia energética e hídrica, además de los temas de inversión como las remodelaciones. Las responsabilidades del Comité Ejecutivo en relación con los riesgos y oportunidades climáticos se reflejan en sus términos de referencia, que establecen la supervisión de la estrategia de sostenibilidad, la evaluación del desempeño ambiental y la integración de consideraciones climáticas en las decisiones de negocio. Esto incluye la aprobación de políticas y objetivos que aborden la resiliencia de los activos inmobiliarios y la eficiencia de los centros comerciales frente al cambio climático. El Comité Ejecutivo de Planigrupo se reúne mensualmente. Adicionalmente, el Consejo de Administración y Comité de auditoría reciben un informe de la administración del estatus de estos temas, los cuales operan de manera trimestral. En estas reuniones, el Comité Ejecutivo recibe actualizaciones relevantes para la supervisión de la estrategia corporativa y la gestión de riesgos, incluyendo información sobre factores climáticos cuando corresponde. Estos insumos se consideran en la evaluación de proyectos, decisiones de inversión y políticas internas, buscando equilibrar los objetivos de corto plazo con la resiliencia del portafolio a largo plazo. El Comité Ejecutivo realiza un seguimiento mensual a las métricas de proyectos incluidos los que tienen impacto ambiental. Asimismo, el Comité Ejecutivo supervisa el establecimiento de objetivos relacionados con el clima, tales como la reducción de emisiones de gases de efecto invernadero, la obtención de certificaciones de edificios verdes, la mejora de la eficiencia hídrica y la gestión de residuos en sus propiedades. El progreso hacia estos objetivos es monitoreado periódicamente, y los resultados son revisados para asegurar la alineación con la estrategia de sostenibilidad de la compañía."
+  },
+  {
+   "orden": 180,
+   "fuente": "formato",
+   "paginas": [
+    10
+   ],
+   "extracto": "Planigrupo asegura las habilidades y competencias necesarias para la supervisión de los riesgos y oportunidades relacionados con el clima a través de un programa anual de formación. Este programa imparte capacitaciones ASG (Ambientales, Sociales y de Gobernanza) tanto a su C-Level como al equipo operativo y administrativo. Durante 2025, se realizó la capacitación a directivos en temas de ASG, nuevas normas de información de sostenibilidad e impuestos ambientales."
+  },
+  {
+   "orden": 190,
+   "fuente": "formato",
+   "paginas": [
+    21,
+    22
+   ],
+   "extracto": "Planigrupo cuenta con un plan de transición enfocado en avanzar hacia una operación más eficiente y con menores emisiones, manteniendo la estabilidad operativa y financiera del portafolio. Durante el periodo de reporte no se generaron cambios materiales en el modelo de negocio ni en la asignación de recursos; sin embargo, la compañía sostiene una hoja de ruta que orienta sus esfuerzos hacia la reducción de emisiones y la adopción progresiva de energía limpia. El plan incluye la adopción de medidas de eficiencia energética que buscan disminuir la demanda eléctrica de los centros comerciales mediante la modernización de equipos, la optimización de procesos y la mejora del desempeño operativo. De forma complementaria, Planigrupo avanza en la integración de energía renovable mediante la instalación de sistemas fotovoltaicos en sitio, principalmente a través de contratos PPA. Una vez concluida la implementación prevista, estas instalaciones permitirán evitar aproximadamente 2,200 toneladas de CO₂ al año, lo que representa un avance significativo en la disminución de emisiones indirectas por consumo eléctrico. Asimismo, el plan contempla la certificación ambiental de ciertos activos, reforzando el cumplimiento de estándares de desempeño energético y fortaleciendo la competitividad de los inmuebles. La combinación de eficiencia energética, uso de energía renovable y mejora continua en el desempeño ambiental sustenta el propósito de reducir progresivamente las emisiones de CO₂ y de avanzar de manera ordenada en la transición hacia una operación más sostenible. Este plan ofrece una dirección clara para la transición climática de Planigrupo, sin modificar de forma sustancial su modelo de negocio en el periodo de reporte, pero estableciendo bases sólidas para la reducción gradual del impacto ambiental en los próximos años. El plan de transición de Planigrupo se sustenta en una serie de supuestos claves relacionados con la evolución del entorno energético y la viabilidad técnica y operativa de las iniciativas previstas. Entre los supuestos principales se considera una tendencia en el aumento de temperatura derivado del calor extremo, lo que refuerza la necesidad de mejorar la eficiencia energética en los activos operativos. También se asume la disponibilidad continua de contratos de energía renovable mediante esquemas PPA como un mecanismo viable para asegurar el suministro eléctrico y avanzar en la reducción de emisiones. Adicionalmente, se parte de la premisa de que las inversiones en eficiencia energética seguirán siendo costo-efectivas y adecuadas para los centros comerciales del portafolio. El plan depende de factores externos y operativos que influyen en su implementación. Entre estas dependencias se encuentra la disponibilidad de proveedores de energía renovable capaces de ofrecer soluciones competitivas bajo esquemas PPA, así como la capacidad técnica de los activos para integrar sistemas fotovoltaicos en sitio. También es relevante la existencia de recursos internos y externos necesarios para complementar los PPAs con inversiones adicionales en infraestructura cuando corresponda. Estas dependencias forman parte del contexto operativo en el cual se desarrolla el plan de transición y condicionan el ritmo y alcance de su ejecución. Planigrupo prevé avanzar en la reducción de sus emisiones indirectas asociadas al consumo eléctrico mediante la incorporación progresiva de energía renovable y la mejora continua del desempeño energético de sus activos. Este enfoque se basa en la contratación de energía proveniente de fuentes limpias a través de contratos PPA y en la instalación de sistemas fotovoltaicos en sitio en centros comerciales seleccionados. La combinación de ambos mecanismos permite sustituir parte de la energía adquirida de la red eléctrica por energía solar, contribuyendo a disminuir las emisiones de gases de efecto invernadero del Alcance 2 y a reducir la exposición a incrementos futuros en los gastos energéticos. Para el año de reporte, los centros ubicados en las zonas de mayores consumos que representan cerca del 50%, ya se encuentran en el plan de implementación de sistemas fotovoltaicos mediante los contratos de PPA, sujetos a regulaciones y tramites. La implementación de estos sistemas se complementa con iniciativas de eficiencia operativa y modernización de infraestructura, lo que refuerza la capacidad de la compañía para lograr reducciones sostenidas en su consumo energético. De esta manera, aun sin establecer objetivos formales adicionales, las acciones previstas proporcionan un camino claro para avanzar hacia un consumo más eficiente y con menor intensidad de carbono en los próximos años."
+  },
+  {
+   "orden": 200,
+   "fuente": "formato",
+   "paginas": [
+    32,
+    33,
+    35
+   ],
+   "extracto": "Durante el periodo de reporte, Planigrupo llevó a cabo un análisis cualitativo de los riesgos climáticos más relevantes para sus operaciones, considerando información histórica y tendencias climáticas en las regiones donde opera. A partir de estas tendencias, Planigrupo considera de manera cualitativa tres escenarios que justifican los horizontes revelados para este periodo. El primero es un escenario de continuidad, consistente con las condiciones regulatorias y climáticas observadas históricamente, que sirve como referencia para evaluar la estabilidad operativa del portafolio. El segundo es un escenario de presión moderada, que refleja incrementos graduales en calor extremo, mayor presión sobre la disponibilidad de agua y lluvias más intensas, en línea con patrones ya observados recientemente en algunas regiones del país. El tercero es un escenario más exigente, que asume mayores condiciones de calor extremo en diferentes zonas, condiciones climáticas más variables y eventos hidrometeorológicos más intensos que podrían generar afectaciones operativas puntuales. Estos escenarios se consideran apropiados para el análisis cualitativo del periodo dado que representan de manera razonable los factores que podrían influir en la operación de los centros comerciales. Adicionalmente, durante 2026 la Compañía está desarrollando un análisis de escenarios climáticos más detallado, utilizando como referencia rutas comúnmente empleadas en la planeación climática internacional, como los Shared Socioeconomic Pathways (SSP). Este trabajo permitirá contar con una base más robusta para evaluar la exposición del portafolio bajo distintos posibles futuros climáticos y regulatorios. Los resultados de este ejercicio, junto con un análisis más estructurado de sus implicaciones para la resiliencia de Planigrupo, serán revelados en el próximo periodo de reporte. Indicar si la Emisora utiliza el análisis de escenarios para fundamentar su identificación de los riesgos relacionados con la sostenibilidad y el clima: No. Durante el periodo de reporte, la entidad no utilizó análisis de escenarios climáticos para fundamentar la identificación de riesgos relacionados con el clima. El análisis de escenarios se realizará para el ejercicio 2026, y se prevé que sus resultados sirvan como insumo para identificar riesgos climáticos relevantes, evaluar su posible impacto en las operaciones y apoyar la toma de decisiones estratégicas. La información derivada de este análisis permitirá fortalecer la comprensión de los riesgos físicos y de transición a los que podría estar expuesto el portafolio, así como orientar la priorización y gestión de dichos riesgos en futuros periodos de reporte."
+  }
+ ],
+ "cuestionarios": [
+  {
+   "hoja": "S2 22(b)(i)",
+   "orden": 1,
+   "respuesta": "Durante el periodo de reporte, Planigrupo llevó a cabo un análisis cualitativo de los riesgos climáticos más relevantes para sus operaciones, considerando información histórica y tendencias climáticas en las regiones donde opera. Adicionalmente, durante 2026 la Compañía está desarrollando un análisis de escenarios climáticos más detallado, utilizando como referencia rutas comúnmente empleadas en la planeación climática internacional, como los Shared Socioeconomic Pathways (SSP). Este trabajo permitirá contar con una base más robusta para evaluar la exposición del portafolio bajo distintos posibles futuros climáticos y regulatorios. Los resultados de este ejercicio, junto con un análisis más estructurado de sus implicaciones para la resiliencia de Planigrupo, serán revelados en el próximo periodo de reporte.",
+   "paginas": [
+    32,
+    33
+   ],
+   "fuente": "formato"
+  },
+  {
+   "hoja": "S2 22(b)(i)",
+   "orden": 2,
+   "respuesta": "A partir de estas tendencias, Planigrupo considera de manera cualitativa tres escenarios que justifican los horizontes revelados para este periodo. El primero es un escenario de continuidad, consistente con las condiciones regulatorias y climáticas observadas históricamente, que sirve como referencia para evaluar la estabilidad operativa del portafolio. El segundo es un escenario de presión moderada, que refleja incrementos graduales en calor extremo, mayor presión sobre la disponibilidad de agua y lluvias más intensas, en línea con patrones ya observados recientemente en algunas regiones del país. El tercero es un escenario más exigente, que asume mayores condiciones de calor extremo en diferentes zonas, condiciones climáticas más variables y eventos hidrometeorológicos más intensos que podrían generar afectaciones operativas puntuales.",
+   "paginas": [
+    32,
+    33
+   ],
+   "fuente": "formato"
+  },
+  {
+   "hoja": "S2 22(b)(i)",
+   "orden": 6,
+   "respuesta": "Estos escenarios se consideran apropiados para el análisis cualitativo del periodo dado que representan de manera razonable los factores que podrían influir en la operación de los centros comerciales.",
+   "paginas": [
+    33
+   ],
+   "fuente": "formato"
+  },
+  {
+   "hoja": "S2 36(e)",
+   "orden": 1,
+   "respuesta": "¿Se tiene el uso previsto de los créditos de carbono? No",
+   "paginas": [
+    9
+   ],
+   "fuente": "formato"
+  }
+ ],
+ "pendientes": [
+  {
+   "ordenes": [
+    20
+   ],
+   "motivo": "Horas de capacitación: el IAS se contradice. La p. 54 publica 3,416 horas (1,583 mujeres / 1,833 hombres) y «un promedio de 11 horas de capacitación por persona»; la meta de la p. 84 usa una línea base de 11.65 horas por persona para el mismo año; 3,416 / 298 colaboradores (p. 52) = 11.46. No se carga; va como observación a Planigrupo."
+  },
+  {
+   "ordenes": [
+    40
+   ],
+   "motivo": "Rotación: ni el Formato ni el IAS publican cifras (el IAS, p. 52, solo trae la plantilla al cierre de 2025)."
+  },
+  {
+   "ordenes": [
+    60
+   ],
+   "motivo": "Consumo de energía eléctrica: no se publica en kWh ni en otra unidad. El IAS (p. 45) solo da la distribución porcentual por región (Noreste 46 %) y el Formato (pp. 16 y 44) la concentración («cerca del 50%» en 8 centros comerciales)."
+  },
+  {
+   "ordenes": [
+    120
+   ],
+   "motivo": "Combustibles fósiles: el IAS (p. 45) publica solo las emisiones por combustible (gas natural 144, diésel 5, gasolina 3 tCO2e en 2025), sin volumen consumido; el Formato (p. 40) solo los nombra."
+  },
+  {
+   "ordenes": [
+    140
+   ],
+   "motivo": "Ingresos asociados a productos/servicios sostenibles: no se publican. El Formato declara que no identificó oportunidades materiales (pp. 22 y 36); el IAS (p. 4) solo publica ingresos totales."
+  },
+  {
+   "ordenes": [
+    210
+   ],
+   "motivo": "Consumo eléctrico corporativo: ni el Formato ni el IAS lo separan ni lo publican en unidad alguna (ver 60)."
+  },
+  {
+   "ordenes": [
+    280
+   ],
+   "motivo": "Categoría 6 (viajes de negocios): se menciona sin cifra. El Formato (p. 40) la nombra entre las categorías consideradas («viajes de negocios») y el IAS (p. 44) también, pero el desglose del Formato (pp. 41–42) no la incluye. Pendiente a propósito: no se captura cero."
+  },
+  {
+   "ordenes": [
+    350
+   ],
+   "motivo": "Categoría 13 (activos arrendados aguas abajo): se menciona sin cifra. El IAS (p. 44) incluye «las emisiones generadas por los activos arrendados aguas abajo» en su estimación, pero el desglose del Formato (pp. 41–42) no la incluye. Pendiente a propósito: no se captura cero."
+  },
+  {
+   "ordenes": [
+    300,
+    310,
+    320,
+    330,
+    340,
+    360,
+    370
+   ],
+   "motivo": "Alcance 3, categorías 8, 9, 10, 11, 12, 14 y 15: sin cifra publicada (el desglose del Formato, pp. 41–42, solo trae las categorías 1, 2, 3, 4, 5 y 7, que suman el total de 12,779.018 tCO2e). Pendientes a propósito: no se captura cero."
+  },
+  {
+   "ordenes": [
+    380,
+    390,
+    400,
+    410,
+    420
+   ],
+   "motivo": "Se sube por el portal (área Legal y Gobierno Corporativo) y se lee; no es parte de la precarga."
+  }
+ ],
+ "otros_pendientes": [
+  "Verificación externa: la carta de Vert (IAS p. 95) cubre GRI y SASB; no menciona el inventario de GEI, y el campo de cartas de verificación del Formato (p. 49) está vacío.",
+  "Capex/opex por partida (130 y registros de clima): el Formato publica financiación e inversión en $0 (pp. 4–6, 43–47) y describe el gasto de capital sin importe (p. 43; notas al pie de la p. 49).",
+  "Congruencia con los estados financieros (Perfil, B65(e)): sin fuente.",
+  "Cambios en el enfoque de medición de GEI (cuestionario 29(a)(iii)): sin fuente.",
+  "Cuestionario 22(b)(i) preguntas 3, 4, 5, 7 y 8 y 22(b)(ii) preguntas 1 a 6: el Formato (pp. 32–35) no las contesta de forma expresa; el análisis es cualitativo y el de escenarios SSP se desarrolla durante 2026 (p. 33). El Formato declara «No» a usar el análisis de escenarios para identificar riesgos (S1 44(a)(ii), p. 35): va en el extracto de la 200, porque no tiene pregunta en estas hojas.",
+  "Cuestionario 36(e) preguntas 2–5: sin créditos de carbono previstos (p. 9; nota al pie de la p. 49: «Hasta la fecha, Planigrupo no tiene previsto el uso de “offsets” o créditos de carbono»), no aplican.",
+  "Alcance 2 basado en el mercado: sin cifra (Formato p. 41 solo menciona los PPAs en sitio).",
+  "Alcance 3 por categoría de 2024: el IAS (p. 44) solo publica el total de 16,938 tCO2e.",
+  "Mujeres en el Consejo de Administración: el IAS (pp. 72–73) presenta a los consejeros sin dar un número de consejeras; no se cuenta a mano.",
+  "Objetivos del IAS (pp. 83–85): sin año de inicio del periodo de aplicación ni año base publicados (solo valores de línea base), sin validación de tercero declarada y sin proceso de revisión."
+ ]
+}
