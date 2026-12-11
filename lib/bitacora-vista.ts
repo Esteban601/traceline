@@ -24,6 +24,7 @@ export const ACCION_META: Record<string, { label: string; tono: Tono }> = {
   solicitud_creada: { label: "Solicitud creada", tono: "verde" },
   solicitud_editada: { label: "Solicitud editada", tono: "gris" },
   solicitud_eliminada: { label: "Solicitud eliminada", tono: "rojo" },
+  solicitud_reasignada: { label: "Solicitud reasignada de área", tono: "ambar" },
   usuario_creado: { label: "Usuario creado", tono: "verde" },
   usuario_desactivado: { label: "Usuario desactivado", tono: "rojo" },
   usuario_reactivado: { label: "Usuario reactivado", tono: "verde" },
@@ -200,6 +201,10 @@ export function resumenBitacora(accion: string, detalle: Detalle): string {
     case "precarga_irstrat": {
       const que = s(detalle, "objeto"), titulo = limpiar(s(detalle, "titulo") ?? s(detalle, "nombre")), fuente = s(detalle, "fuente");
       return [que, titulo, fuente].filter(Boolean).join(" · ");
+    }
+    case "solicitud_reasignada": {
+      const de = s(detalle, "area_anterior"), a = s(detalle, "area");
+      return [limpiar(s(detalle, "titulo")), de && a ? `${de} → ${a}` : null].filter(Boolean).join(" · ");
     }
     case "usuario_trasladado": {
       const de = s(detalle, "tenant_origen"), a = s(detalle, "tenant_destino");

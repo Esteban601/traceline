@@ -1,11 +1,17 @@
 #!/usr/bin/env node
 // =============================================================================
-// SUBE LOS NUEVE PDF DE UN MOCKUP A SUS NUEVE SOLICITUDES DE DEMOSTRACIÓN DE RH
-// (Fondo de Fondos, 22 de noviembre de 2026, decisión de Esteban).
+// SUBE PDF A SUS SOLICITUDES POR EL PORTAL, COMO EL USUARIO DEL ÁREA.
+// Primer uso: los nueve PDF de Fondo de Fondos a sus solicitudes de demostración de RH (22/11/2026, decisión de
+// Esteban; antes scripts/demo/subir-evidencias-demo-rh.mjs). Generalizado por --tenant y --area (encargo
+// planigrupo-alta-real, 11/12/2026): las políticas de Planigrupo a sus solicitudes del área Legal y Gobierno Corporativo.
 //
-//   node --env-file=.env.staging.local scripts/demo/subir-evidencias-demo-rh.mjs \
+//   node --env-file=.env.staging.local scripts/alta/subir-evidencias.mjs \
 //        --destino staging --tenant fondo-de-fondos --carpeta <ruta de los PDF> \
 //        --credenciales .credenciales-demo/seed-ewgnvjtjhvdltvkopptn.json [--aplicar]
+//
+//   Con --tabla <json> ([{ "archivo", "titulo" }]) y --area <área>: cualquier juego de archivos y solicitudes de un área;
+//   --ejercicio <año> (2025 por omisión) y --periodo (el ejercicio por omisión). Un tenant que no es de demostración
+//   exige además --cliente-real.
 //
 //   En local: --destino local --app http://localhost:<puerto del servidor contra el stack local>.
 //
@@ -44,7 +50,6 @@ const TABLA = [
   ["Politica_de_Integridad_y_Anticorrupcion_FdeF.pdf", "Política de Integridad y Anticorrupción"],
   ["Politica_de_Privacidad_FdeF.pdf", "Política de Privacidad"],
 ];
-const PERIODO = "2025";
 const BYTES_MAX = 25 * 1024 * 1024;
 const STAFF = "admin@irstrat.example";
 const DESTINOS = {
@@ -62,8 +67,21 @@ const slug = opcion("--tenant");
 const carpeta = opcion("--carpeta");
 const aplicar = argv.includes("--aplicar");
 const esperaMin = Number(opcion("--espera") ?? 10);
+const tablaArch = opcion("--tabla");
+const AREA = opcion("--area");
+const EJERCICIO = Number(opcion("--ejercicio") ?? 2025);
+const PERIODO = opcion("--periodo") ?? String(EJERCICIO);
+const clienteReal = argv.includes("--cliente-real");
+if (tablaArch) {
+  if (!AREA) salir("Con --tabla hace falta --area <área>.");
+  let filas;
+  try { filas = JSON.parse(fs.readFileSync(tablaArch, "utf8")); } catch { salir(`No se pudo leer ${tablaArch}.`); }
+  if (!Array.isArray(filas) || !filas.length || filas.some((f) => !f?.archivo || !f?.titulo)) salir("La tabla es una lista de { archivo, titulo }.");
+  TABLA.splice(0, TABLA.length, ...filas.map((f) => [f.archivo, f.titulo]));
+}
+if (!Number.isInteger(EJERCICIO)) salir("--ejercicio es un año.");
 const cfg = DESTINOS[destino];
-if (!cfg || !slug || !carpeta) salir("Uso: --destino <staging|local> --tenant <slug> --carpeta <ruta de los PDF> [--credenciales <seed>] [--cuentas <prospectos>] [--app <url>] [--espera <min>] [--aplicar]");
+if (!cfg || !slug || !carpeta) salir("Uso: --destino <staging|local> --tenant <slug> --carpeta <ruta de los PDF> [--tabla <json> --area <área>] [--ejercicio <año>] [--periodo <texto>] [--cliente-real] [--credenciales <seed>] [--cuentas <prospectos>] [--app <url>] [--espera <min>] [--aplicar]");
 const URL_SB = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 if (!cfg.prueba(URL_SB)) salir(`NEXT_PUBLIC_SUPABASE_URL no es la de ${destino}.`);
 const APP = (opcion("--app") ?? cfg.app ?? "").replace(/\/$/, "");
@@ -90,26 +108,28 @@ const db = createClient(URL_SB, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, { aut
 // --- Mockup, reporte, solicitudes y usuario de RH ----------------------------------------------------------------------
 const { data: tenant } = await db.from("tenants").select("id, nombre, es_demo, activo, lectura_evidencias_activa, lecturas_mes_max").eq("slug", slug).maybeSingle();
 if (!tenant) salir(`No hay tenant con slug «${slug}».`);
-if (!tenant.es_demo) salir(`«${slug}» no es de demostración: este script es solo para mockups.`);
+if (!tenant.es_demo && !clienteReal) salir(`«${slug}» no es de demostración: para un cliente real hace falta --cliente-real.`);
 if (!tenant.activo) salir(`«${slug}» está inactivo.`);
-const { data: reportes } = await db.from("reportes").select("id, estado").eq("tenant_id", tenant.id).eq("ejercicio", 2025);
-if ((reportes ?? []).length !== 1) salir(`Se esperaba un reporte 2025 de ${tenant.nombre}; hay ${(reportes ?? []).length}.`);
+const { data: reportes } = await db.from("reportes").select("id, estado").eq("tenant_id", tenant.id).eq("ejercicio", EJERCICIO);
+if ((reportes ?? []).length !== 1) salir(`Se esperaba un reporte ${EJERCICIO} de ${tenant.nombre}; hay ${(reportes ?? []).length}.`);
 const reporte = reportes[0];
 const titulos = TABLA.map(([, t]) => t);
 const { data: sols, error: eS } = await db.from("solicitudes").select("id, titulo, estado, es_cuantitativa, area_asignada, responsable_cliente_id").eq("reporte_id", reporte.id).in("titulo", titulos);
 if (eS) salir(`Solicitudes: ${eS.message}`);
 const porTitulo = new Map();
 for (const s of sols ?? []) {
-  if (porTitulo.has(s.titulo)) salir(`«${s.titulo}» está dos veces en el reporte 2025 de ${tenant.nombre}.`);
+  if (porTitulo.has(s.titulo)) salir(`«${s.titulo}» está dos veces en el reporte ${EJERCICIO} de ${tenant.nombre}.`);
   porTitulo.set(s.titulo, s);
 }
 const faltantes = titulos.filter((t) => !porTitulo.has(t));
-if (faltantes.length) salir(`Faltan solicitudes en ${tenant.nombre}: ${faltantes.join("; ")}. Corre antes solicitudes-demo-rh.mjs --tenant ${slug}.`);
+if (faltantes.length) salir(`Faltan solicitudes en ${tenant.nombre}: ${faltantes.join("; ")}. ${tablaArch ? "Corre antes el paso «solicitudes» del alta." : `Corre antes solicitudes-demo-rh.mjs --tenant ${slug}.`}`);
+const N = TABLA.length;
 const responsables = [...new Set([...porTitulo.values()].map((s) => s.responsable_cliente_id))];
-if (responsables.length !== 1 || !responsables[0]) salir(`Las nueve deberían tener un solo responsable; tienen ${responsables.length}.`);
+if (responsables.length !== 1 || !responsables[0]) salir(`Las ${N} deberían tener un solo responsable; tienen ${responsables.length}.`);
 const { data: rh } = await db.from("perfiles_usuario").select("id, email, nombre, rol, area, activo, tenant_id").eq("id", responsables[0]).maybeSingle();
-if (!rh || rh.tenant_id !== tenant.id || !rh.activo || rh.rol !== "cliente") salir("El responsable de las nueve no es un usuario de área activo del mockup.");
-if ([...porTitulo.values()].some((s) => s.area_asignada !== rh.area)) salir(`Alguna de las nueve no está asignada al área «${rh.area}».`);
+if (!rh || rh.tenant_id !== tenant.id || !rh.activo || rh.rol !== "cliente") salir(`El responsable de las ${N} no es un usuario de área activo de «${slug}».`);
+if (AREA && rh.area !== AREA) salir(`El responsable es del área «${rh.area}», no de «${AREA}».`);
+if ([...porTitulo.values()].some((s) => s.area_asignada !== rh.area)) salir(`Alguna de las ${N} no está asignada al área «${rh.area}».`);
 
 const cuentasArch = opcion("--cuentas") ?? path.join(process.cwd(), ".credenciales-demo", `prospectos-${cfg.ref}.json`);
 let cuenta;
@@ -172,7 +192,7 @@ async function lecturasDelMes() {
 }
 
 console.log(`Destino: ${destino} · app ${APP} · ${aplicar ? "APLICAR" : "revisar, sin escribir"}`);
-console.log(`Mockup: ${tenant.nombre} (${slug}) · reporte 2025 ${reporte.estado}`);
+console.log(`${tenant.es_demo ? "Mockup" : "Cliente real"}: ${tenant.nombre} (${slug}) · reporte ${EJERCICIO} ${reporte.estado}`);
 const usadas = await lecturasDelMes();
 console.log(`Lectura de evidencias: ${tenant.lectura_evidencias_activa ? "ENCENDIDA" : "APAGADA"} · ${usadas} de ${tenant.lecturas_mes_max} lecturas este mes`);
 console.log(`Sube: ${rh.email} (${rh.nombre}) · área «${rh.area}» · contraseña tomada de ${path.relative(process.cwd(), cuentasArch)}`);
@@ -193,7 +213,7 @@ for (const [i, [nombre, titulo]] of TABLA.entries()) {
   console.log(`     ${accion}`);
 }
 console.log("");
-if (!tenant.lectura_evidencias_activa) salir("La lectura de evidencias está apagada en el mockup: no se lee nada. Alto.");
+if (!tenant.lectura_evidencias_activa) salir(`La lectura de evidencias está apagada en «${slug}»: no se lee nada. Alto.`);
 if (usadas + plan.length > tenant.lecturas_mes_max) salir(`El tope no alcanza: ${usadas} usadas + ${plan.length} por leer > ${tenant.lecturas_mes_max}. Alto.`);
 if (bloqueos) salir(`${bloqueos} solicitud(es) sin evidencia no se pueden subir (arriba, en mayúsculas). Alto.`);
 if (!aplicar) { console.log(`Revisión terminada: ${plan.length} por subir. Nada se escribió.`); process.exit(0); }

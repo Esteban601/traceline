@@ -9,7 +9,7 @@
 //
 //   node --env-file=.env.staging.local scripts/alta/alta-cliente-real.mjs --destino staging \
 //        --credenciales .credenciales-demo/seed-ewgnvjtjhvdltvkopptn.json --datos ~/Downloads/odonnell-alta/datos.json \
-//        --paso <tenant|usuarios|reportes|verificar> [--aplicar]
+//        --paso <tenant|usuarios|reportes|solicitudes|verificar> [--aplicar]
 //
 // Usuarios: `usuarios_origen` en los datos. «mockup» (O'Donnell, decisión de Esteban del 10/11/2026): el tenant real
 // usa las cuentas del mockup, con las mismas contraseñas; el paso «usuarios» las traslada. «invitacion»: Esteban las da
@@ -29,10 +29,18 @@
 //              correo y contraseña siguen igual. Con «invitacion», solo revisa: las altas se hacen en /admin/usuarios
 //              (invitación de un solo uso; la persona fija su contraseña).
 //   reportes   el reporte del año base desde la plantilla «con rubros», SIN escena (sin evidencias, capturas, fechas
-//              ni estados que no sean «pendiente»), con responsables por área; y el reporte siguiente vacío. Año de
+//              ni estados que no sean «pendiente»), con responsables por área; y el reporte siguiente vacío. El área de
+//              cada renglón: la de `mueve` (patrón del título → área, las reasignaciones del mockup) o, si no casa, la
+//              de `mapa_areas` (hallazgo del 11/12/2026: sin `mueve`, O'Donnell dejó dos áreas en 0). Año de
 //              adopción y alivios de los datos; la declaración de cumplimiento (con o sin reserva y su texto tal cual
 //              lo publicó la emisora) si los datos la traen y el destino tiene sus columnas (v46).
-//   verificar  solo lectura: todo lo anterior, con ✓/✗, más los usuarios esperados por área.
+//   solicitudes las de `solicitudes_extra` (fuera de la plantilla, p. ej. las políticas que el área sube por el portal):
+//              en su reporte, área y orden, con el responsable del área y sus enlaces GRI/SASB/NIS por código exacto del
+//              catálogo; bitácora «solicitud_creada». Una que ya existe solo recibe los enlaces que le falten.
+//              La declaración de cumplimiento puede traer `declaracion_cumplimiento_fuente` (p. ej. texto literal de la
+//              BMV); va al detalle del evento de creación del reporte.
+//   verificar  solo lectura: todo lo anterior, con ✓/✗, más los usuarios esperados por área; en el reporte desde la
+//              plantilla, ninguna área del cliente con 0 solicitudes y cada «mueve» en su área.
 //
 // Sesión del staff del seed (admin@irstrat.example), como el panel: RLS activo. Bitácora con los mismos eventos que
 // las acciones del panel. Idempotente: lo que ya está como dicen los datos no se toca. No imprime contraseñas,
@@ -65,7 +73,7 @@ const paso = opcion("--paso");
 const aplicar = argv.includes("--aplicar");
 const salir = (m) => { console.error(`✗ ${m}`); process.exit(2); };
 const cfg = DESTINOS[destino];
-if (!cfg || !["tenant", "usuarios", "reportes", "verificar"].includes(paso)) salir("Uso: --destino <staging|local> --datos <archivo> --paso <tenant|usuarios|reportes|verificar> [--credenciales <archivo>] [--aplicar]");
+if (!cfg || !["tenant", "usuarios", "reportes", "solicitudes", "verificar"].includes(paso)) salir("Uso: --destino <staging|local> --datos <archivo> --paso <tenant|usuarios|reportes|solicitudes|verificar> [--credenciales <archivo>] [--aplicar]");
 if (paso === "verificar" && aplicar) salir("«verificar» es de solo lectura: sin --aplicar.");
 const URL_SB = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 const ANON = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
@@ -83,6 +91,15 @@ if (!INSTRUMENTOS.includes(D.perfil.tipo_instrumento)) salir(`tipo_instrumento n
 if (D.tenant.slug !== D.mockup.slug && D.mockup.nuevo_slug == null) salir("Datos incoherentes: mockup y real.");
 for (const a of Object.values(D.mapa_areas)) if (!D.areas.includes(a)) salir(`mapa_areas lleva «${a}», que no está en «areas».`);
 for (const a of Object.keys(D.responsables)) if (!D.areas.includes(a)) salir(`responsables lleva «${a}», que no está en «areas».`);
+// `mueve` (hallazgo del 11/12/2026): las reasignaciones del mockup, por título, después de `mapa_areas`. Sin ellas, en
+// O'Donnell, Desarrollo y Construcción y Comercialización quedaron en 0. Texto literal del título (no regex), sin mayúsculas.
+if (D.mueve != null && !Array.isArray(D.mueve)) salir("«mueve» es una lista de { re, area }.");
+const MUEVE = (D.mueve ?? []).map((m) => {
+  if (typeof m?.re !== "string" || !m.re || !D.areas.includes(m.area)) salir(`mueve: cada entrada lleva «re» y un «area» de «areas» (${JSON.stringify(m)}).`);
+  return { ...m, rx: new RegExp(m.re.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i") };
+});
+/** Área de un renglón de la plantilla: la de `mueve` si su título casa con alguna; si no, la de `mapa_areas`. */
+const areaDe = (it) => MUEVE.find((m) => m.rx.test(it.titulo))?.area ?? D.mapa_areas[it.area_asignada];
 for (const u of D.usuarios) if (u.area && !D.areas.includes(u.area)) salir(`Un usuario trae un área que no está en «areas» (${u.area}).`);
 if (!["mockup", "invitacion"].includes(D.usuarios_origen)) salir("usuarios_origen tiene que ser «mockup» o «invitacion».");
 const DESDE_MOCKUP = D.usuarios_origen === "mockup";
@@ -92,6 +109,16 @@ if (DESDE_MOCKUP) {
   const c = D.consecuencias_cuentas_mockup;
   if (!c?.fecha_decision || !Array.isArray(c.consecuencias) || !c.consecuencias.length || !c.transicion_correos_reales) salir("Con usuarios_origen = «mockup», los datos llevan consecuencias_cuentas_mockup (fecha_decision, consecuencias y transicion_correos_reales).");
 }
+// `solicitudes_extra` (planigrupo-alta-real, 11/12/2026): solicitudes fuera de la plantilla (p. ej. las políticas que sube
+// el área por el portal), con sus códigos GRI/SASB/NIS copiados tal cual del catálogo.
+const EXTRA = D.solicitudes_extra ?? [];
+if (!Array.isArray(EXTRA)) salir("«solicitudes_extra» es una lista.");
+for (const x of EXTRA) {
+  if (!x?.titulo || !Number.isInteger(x.ejercicio) || !Number.isInteger(x.orden) || !D.areas.includes(x.area)) salir(`solicitudes_extra: cada una lleva titulo, ejercicio, orden y un «area» de «areas» (${x?.titulo ?? "?"}).`);
+  if (!D.reportes.some((r) => r.ejercicio === x.ejercicio)) salir(`solicitudes_extra «${x.titulo}»: no hay reporte ${x.ejercicio} en los datos.`);
+  if (!Array.isArray(x.codigos) || !x.codigos.length) salir(`solicitudes_extra «${x.titulo}»: falta «codigos».`);
+}
+if (new Set(EXTRA.map((x) => `${x.ejercicio}|${x.titulo}`)).size !== EXTRA.length) salir("solicitudes_extra: títulos repetidos en un mismo reporte.");
 for (const r of D.reportes) if (r.declaracion_cumplimiento != null && !["sin_reserva", "con_reserva"].includes(r.declaracion_cumplimiento)) salir(`Reporte ${r.ejercicio}: declaracion_cumplimiento es «sin_reserva» o «con_reserva».`);
 
 // --- Sesión ------------------------------------------------------------------------------------------------------
@@ -306,6 +333,17 @@ async function pasoReportes() {
   if (sinMapa.length) salir(`La plantilla trae áreas que mapa_areas no traduce: ${sinMapa.join(", ")}`);
   const conRubro = items.filter((i) => i.rubro_taxonomia).length;
   console.log(`Plantilla «${D.plantilla}»: ${items.length} renglones, ${conRubro} con rubro`);
+  for (const m of MUEVE) {
+    const n = items.filter((i) => m.rx.test(i.titulo)).length;
+    if (n !== 1) salir(`mueve «${m.re}» casa con ${n} renglones de la plantilla (se espera 1).`);
+  }
+  const reparto = Object.fromEntries(D.areas.map((a) => [a, items.filter((i) => areaDe(i) === a).length]));
+  console.log(`Reparto por área${MUEVE.length ? ` (con ${MUEVE.length} reasignación(es) de «mueve»)` : ""}: ${D.areas.map((a) => `${a} ${reparto[a]}`).join(" · ")}`);
+  const enCero = D.areas.filter((a) => reparto[a] === 0);
+  const conExtra = enCero.filter((a) => EXTRA.some((x) => x.area === a));
+  if (conExtra.length) console.log(`  · ${conExtra.join(", ")}: sin renglones de la plantilla; sus solicitudes llegan con «--paso solicitudes» (${EXTRA.filter((x) => conExtra.includes(x.area)).length}).`);
+  const sinNada = enCero.filter((a) => !conExtra.includes(a));
+  if (sinNada.length) console.log(`  ⚠ ${sinNada.length} área(s) sin solicitudes: ${sinNada.join(", ")}. «verificar» exige que ninguna quede en 0: agrega su «mueve» o sus solicitudes.`);
 
   // La declaración de cumplimiento vive en el reporte desde v46; sin esas columnas, no se escribe y se avisa.
   const conDeclaracion = !(await db.from("reportes").select("declaracion_cumplimiento, declaracion_cumplimiento_texto").limit(1)).error;
@@ -329,7 +367,7 @@ async function pasoReportes() {
     let n = 0;
     if (r.desde_plantilla) {
       for (const it of items) {
-        const area = D.mapa_areas[it.area_asignada];
+        const area = areaDe(it);
         const s = await db.from("solicitudes").insert({
           reporte_id: rid, titulo: it.titulo, descripcion: it.descripcion, area_asignada: area, es_cuantitativa: it.es_cuantitativa,
           unidad_esperada: it.unidad_esperada, orden: it.orden, rubro_taxonomia: it.rubro_taxonomia, responsable_cliente_id: resp.get(area) ?? null, origen: "irstrat",
@@ -341,13 +379,78 @@ async function pasoReportes() {
         if (rec.error) salir(`recordatorios: ${rec.error.message}`);
         n++;
       }
-      await log(t.id, "reporte_creado_desde_plantilla", "reportes", rid, { nombre: r.nombre, ejercicio: r.ejercicio, plantilla: D.plantilla, plantilla_id: plantillas[0].id, solicitudes: n, fallidas: 0, anio_adopcion: r.anio_adopcion, alivios: r.alivios, sin_escena: true, declaracion_cumplimiento: declaracion.declaracion_cumplimiento ?? null });
+      await log(t.id, "reporte_creado_desde_plantilla", "reportes", rid, { nombre: r.nombre, ejercicio: r.ejercicio, plantilla: D.plantilla, plantilla_id: plantillas[0].id, solicitudes: n, fallidas: 0, anio_adopcion: r.anio_adopcion, alivios: r.alivios, sin_escena: true, declaracion_cumplimiento: declaracion.declaracion_cumplimiento ?? null, declaracion_cumplimiento_fuente: r.declaracion_cumplimiento_fuente ?? null });
     } else {
       await log(t.id, "reporte_creado", "reportes", rid, { nombre: r.nombre, ejercicio: r.ejercicio, anio_adopcion: r.anio_adopcion, alivios: r.alivios, vacio: true });
     }
     console.log(`  ✓ ${r.ejercicio}: ${n} solicitudes`);
   }
-  console.log("\n✓ Paso «reportes» aplicado. Sigue: «--paso verificar».");
+  console.log(`\n✓ Paso «reportes» aplicado. Sigue: «--paso ${EXTRA.length ? "solicitudes" : "verificar"}».`);
+}
+
+// =================================================================================================================
+// Paso «solicitudes» (fuera de la plantilla)
+// =================================================================================================================
+/** Ids del catálogo por código exacto (nunca por igualdad escrita a mano: los códigos vienen copiados del catálogo). */
+async function idsDeCodigos(codigos) {
+  const filas = leer(await db.from("datapoints_taxonomia").select("id, codigo, activo").in("codigo", codigos), "catálogo");
+  const faltan = codigos.filter((c) => !filas.some((f) => f.codigo === c && f.activo !== false));
+  if (faltan.length) salir(`Códigos que no están (o no están activos) en el catálogo de ${destino}: ${faltan.join(", ")}.`);
+  return codigos.map((c) => filas.find((f) => f.codigo === c).id);
+}
+
+async function pasoSolicitudes() {
+  const t = await porSlug(D.tenant.slug);
+  if (!t || t.es_demo) salir(`No existe el tenant real «${D.tenant.slug}»: corre antes «--paso tenant».`);
+  if (!EXTRA.length) { console.log("\nLos datos no traen solicitudes_extra: nada que hacer."); return; }
+  const usuarios = leer(await db.from("perfiles_usuario").select("id, email, area, activo").eq("tenant_id", t.id), "usuarios");
+  const plan = [];
+  console.log(`\nSolicitudes fuera de la plantilla: ${EXTRA.length}`);
+  console.log("| Reporte | Orden | Solicitud | Área | Responsable | Códigos | Estado |");
+  console.log("|---|---|---|---|---|---|---|");
+  for (const x of EXTRA) {
+    const rep = leer(await db.from("reportes").select("id, estado").eq("tenant_id", t.id).eq("ejercicio", x.ejercicio).maybeSingle(), "reporte");
+    if (!rep) salir(`No existe el reporte ${x.ejercicio} de «${t.slug}»: corre antes «--paso reportes».`);
+    if (rep.estado === "congelado") salir(`El reporte ${x.ejercicio} está congelado.`);
+    const correo = D.responsables[x.area];
+    const resp = correo ? usuarios.find((u) => u.email?.toLowerCase() === correo.toLowerCase() && u.activo) : null;
+    if (correo && (!resp || resp.area !== x.area)) salir(`Falta el responsable de «${x.area}» (${correo}) en el tenant real, o está en otra área.`);
+    const ids = await idsDeCodigos(x.codigos);
+    const ya = leer(await db.from("solicitudes").select("id, area_asignada, orden").eq("reporte_id", rep.id).eq("titulo", x.titulo), "solicitudes");
+    if (ya.length > 1) salir(`«${x.titulo}» está ${ya.length} veces en el reporte ${x.ejercicio}.`);
+    const choque = leer(await db.from("solicitudes").select("titulo").eq("reporte_id", rep.id).eq("orden", x.orden).neq("titulo", x.titulo), "orden");
+    if (choque.length) salir(`El orden ${x.orden} del reporte ${x.ejercicio} ya lo usa «${choque[0].titulo}».`);
+    let estado = "por crear";
+    if (ya[0]) {
+      const m = leer(await db.from("mapeo_solicitud_datapoint").select("datapoint_id").eq("solicitud_id", ya[0].id), "mapeo").map((y) => y.datapoint_id);
+      const faltan = ids.filter((id) => !m.includes(id));
+      estado = faltan.length ? `ya existe; faltan ${faltan.length} enlace(s)` : "ya está";
+      if (ya[0].area_asignada !== x.area) salir(`«${x.titulo}» ya existe en «${ya[0].area_asignada}», no en «${x.area}». Revísala en el panel.`);
+      if (faltan.length) plan.push({ x, rep, resp, ids: faltan, existente: ya[0].id });
+    } else plan.push({ x, rep, resp, ids, existente: null });
+    console.log(`| ${x.ejercicio} | ${x.orden} | ${x.titulo} | ${x.area} | ${resp?.email ?? "—"} | ${x.codigos.join(", ")} | ${estado} |`);
+  }
+  if (!aplicar) { console.log(`\nRevisión terminada: ${plan.filter((p) => !p.existente).length} por crear y ${plan.filter((p) => p.existente).length} por completar. Nada se escribió.`); return; }
+  if (!plan.length) { console.log("\nNada que hacer: las solicitudes ya están."); return; }
+  await confirmar(`crear o completar ${plan.length} solicitud(es) de «${t.slug}»`);
+  for (const { x, rep, resp, ids, existente } of plan) {
+    let sid = existente;
+    if (!sid) {
+      const s = await db.from("solicitudes").insert({
+        reporte_id: rep.id, titulo: x.titulo, descripcion: x.descripcion ?? null, area_asignada: x.area, es_cuantitativa: false,
+        unidad_esperada: null, orden: x.orden, responsable_cliente_id: resp?.id ?? null, origen: "irstrat",
+      }).select("id").single();
+      if (s.error) salir(`«${x.titulo}»: ${s.error.message}`);
+      sid = s.data.id;
+      const rec = await db.from("solicitudes_recordatorios").insert([7, 1].map((dias_antes) => ({ solicitud_id: sid, dias_antes, activo: true })));
+      if (rec.error) salir(`recordatorios: ${rec.error.message}`);
+    }
+    const m = await db.from("mapeo_solicitud_datapoint").insert(ids.map((datapoint_id) => ({ solicitud_id: sid, datapoint_id })));
+    if (m.error) salir(`enlaces de «${x.titulo}»: ${m.error.message}`);
+    await log(t.id, existente ? "solicitud_editada" : "solicitud_creada", "solicitudes", sid, { titulo: x.titulo, area: x.area, reporte: x.ejercicio, codigos: x.codigos, enlaces_nuevos: ids.length, motivo: x.motivo ?? "Alta de cliente real: solicitud fuera de la plantilla." });
+    console.log(`  ✓ ${x.titulo}${existente ? ` (+${ids.length} enlace(s))` : ""}`);
+  }
+  console.log("\n✓ Paso «solicitudes» aplicado. Sigue: «--paso verificar».");
 }
 
 // =================================================================================================================
@@ -398,7 +501,7 @@ async function pasoVerificar() {
       if (d.error) console.log(`  ⚠ ${r.ejercicio}: el destino no tiene las columnas de la declaración (v46)`);
       else ok(d.data?.declaracion_cumplimiento === r.declaracion_cumplimiento && (d.data?.declaracion_cumplimiento_texto ?? null) === (r.declaracion_cumplimiento_texto ?? null), `${r.ejercicio}: declaración «${r.declaracion_cumplimiento}»${r.declaracion_cumplimiento_texto ? ", con el texto de la emisora tal cual" : ""}`);
     }
-    const sols = leer(await db.from("solicitudes").select("id, estado, area_asignada, responsable_cliente_id, fecha_limite").eq("reporte_id", rep.id), "solicitudes");
+    const sols = leer(await db.from("solicitudes").select("id, titulo, estado, area_asignada, responsable_cliente_id, fecha_limite").eq("reporte_id", rep.id), "solicitudes");
     if (r.desde_plantilla) {
       const ids = sols.map((s) => s.id);
       const [{ count: ev }, { count: cap }] = ids.length ? await Promise.all([
@@ -409,7 +512,24 @@ async function pasoVerificar() {
       ok((ev ?? 0) === 0 && (cap ?? 0) === 0, `${r.ejercicio}: sin evidencias ni capturas`);
       ok(sols.every((s) => D.areas.includes(s.area_asignada)), `${r.ejercicio}: todas en áreas del cliente`);
       ok(sols.every((s) => s.responsable_cliente_id || !D.responsables[s.area_asignada]), `${r.ejercicio}: responsables asignados por área`);
+      const porArea = Object.fromEntries(D.areas.map((a) => [a, sols.filter((s) => s.area_asignada === a).length]));
+      const enCero = D.areas.filter((a) => porArea[a] === 0);
+      ok(!enCero.length, `${r.ejercicio}: ninguna área en 0 (${D.areas.map((a) => `${a} ${porArea[a]}`).join(" · ")})`);
+      for (const m of MUEVE) {
+        const s = sols.filter((x) => m.rx.test(x.titulo));
+        ok(s.length === 1 && s[0].area_asignada === m.area, `${r.ejercicio}: «${m.re}» en ${m.area}`);
+      }
     } else ok(sols.length === 0, `${r.ejercicio}: vacío`);
+  }
+  if (EXTRA.length) {
+    console.log("\n6. Solicitudes fuera de la plantilla");
+    for (const x of EXTRA) {
+      const rep = leer(await db.from("reportes").select("id").eq("tenant_id", t.id).eq("ejercicio", x.ejercicio).maybeSingle(), "reporte");
+      const s = rep ? leer(await db.from("solicitudes").select("id, area_asignada, responsable_cliente_id").eq("reporte_id", rep.id).eq("titulo", x.titulo), "solicitudes") : [];
+      const codigos = s.length === 1 ? leer(await db.from("mapeo_solicitud_datapoint").select("datapoint:datapoints_taxonomia(codigo)").eq("solicitud_id", s[0].id), "mapeo").map((m) => m.datapoint?.codigo) : [];
+      ok(s.length === 1 && s[0].area_asignada === x.area && (!D.responsables[x.area] || !!s[0].responsable_cliente_id), `${x.ejercicio}: «${x.titulo}» en ${x.area}, con responsable`);
+      ok(x.codigos.every((c) => codigos.includes(c)), `${x.ejercicio}: «${x.titulo}» ligada a ${x.codigos.join(", ")}`);
+    }
   }
   console.log(fallas.length ? `\n✗ ${fallas.length} comprobación(es) en rojo.` : "\n✓ Alta verificada.");
   process.exit(fallas.length ? 1 : 0);
@@ -418,4 +538,5 @@ async function pasoVerificar() {
 if (paso === "tenant") await pasoTenant();
 else if (paso === "usuarios") await pasoUsuarios();
 else if (paso === "reportes") await pasoReportes();
+else if (paso === "solicitudes") await pasoSolicitudes();
 else await pasoVerificar();
