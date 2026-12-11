@@ -335,6 +335,10 @@ const PROSPECTOS = [
     nombre: "Planigrupo",
     denominacion_formal: "",
     prefijo: "PLG",
+    // Pasa a cliente real (encargo planigrupo-alta-real, diciembre de 2026). Mientras su slug sea de demostración el
+    // script lo atiende (así se crea usuario6 de Legal antes del alta); en cuanto el slug es de un cliente real
+    // (es_demo = false), queda como `retirado` y no se toca, ni con --solo.
+    alta_real: "cliente real desde diciembre de 2026",
     logo: "planigrupo.png",
     areas: [
       "Operación de Centros Comerciales",
@@ -342,6 +346,9 @@ const PROSPECTOS = [
       "Comercialización",
       "Capital Humano",
       "Administración y Finanzas",
+      // Al final para que su cuenta sea usuario6 y las cinco anteriores no cambien (decisión de Esteban del 11/12/2026):
+      // las cinco solicitudes de políticas del reporte real son de esta área.
+      "Legal y Gobierno Corporativo",
     ],
     mapa: {
       RH: "Capital Humano",
@@ -2229,9 +2236,18 @@ async function main() {
   validarCifrasEscena(PROSPECTOS);
   const ctx = await conectar();
 
+  // `alta_real`: el prospecto se retira solo en cuanto su slug es de un cliente real (es_demo = false).
+  for (const p of PROSPECTOS.filter((x) => x.alta_real && !x.retirado)) {
+    const { data: t } = await ctx.db.from("tenants").select("es_demo").eq("slug", p.slug).maybeSingle();
+    if (t && !t.es_demo) p.retirado = p.alta_real;
+  }
   // Un prospecto retirado (pasó a cliente real) no se toca: su slug ya es del tenant real.
   for (const p of PROSPECTOS.filter((x) => x.retirado && (!SOLO || x.slug === SOLO))) console.log(`· ${p.slug}: retirado (${p.retirado}); no se toca.`);
   const objetivo = (SOLO ? PROSPECTOS.filter((p) => p.slug === SOLO) : PROSPECTOS).filter((p) => !p.retirado);
+  if (!objetivo.length && SOLO && PROSPECTOS.some((p) => p.slug === SOLO && p.retirado)) {
+    log("\n✅ Nada que hacer: el prospecto está retirado.");
+    return;
+  }
   if (!objetivo.length) {
     console.error(`\n❌ No hay ningún prospecto con slug "${SOLO}".`);
     process.exit(2);

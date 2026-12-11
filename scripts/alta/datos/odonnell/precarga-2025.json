@@ -1,14 +1,22 @@
 {
  "_nota": "Datos de la precarga 2025 de O'Donnell (vía C), extraídos del texto del Formato BMV 2025 publicado (ODOCK -.pdf) y del IAS 2025 (IAS-OD-VF-ESP-2025.pdf) con pdftotext y revisados el 10/11/2026: cifras y textos literales, páginas del PDF (en el IAS coinciden con las impresas; su índice GRI va desfasado). Una corrección se hace aquí, con su página. Decisiones de Esteban del 10/11/2026: los 6 objetivos del Formato, las metas EDGE publicadas, 36(e) como lo publica el Formato y el capital de los riesgos (publicado en $0) vacío, con nota.",
+ "tenant": "odonnell",
+ "ejercicio": 2025,
  "fecha": "2026-11-10",
  "marca": "[PRECARGA 2025 IRStrat]",
  "fuentes": {
   "formato": {
    "archivo": "ODOCK -.pdf",
+   "ruta": "normas/_fuentes/odonnell/ODOCK -.pdf",
+   "etiqueta": "Formato BMV 2025",
+   "prefijo": "ODOCK-Formato-2025",
    "sha256": "1e9aeedaf2db18fbc9d67f7cef27b35286c9a6498b741121e05f35d744ec5298"
   },
   "ias": {
    "archivo": "IAS-OD-VF-ESP-2025.pdf",
+   "ruta": "normas/_fuentes/odonnell/IAS-OD-VF-ESP-2025.pdf",
+   "etiqueta": "IAS 2025",
+   "prefijo": "ODOCK-IAS-2025",
    "sha256": "2436814d5201bf32a665ec046dad96a45632eb7841b3cf6a143306f8bff5f9e5"
   }
  },
